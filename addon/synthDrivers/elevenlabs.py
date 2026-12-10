@@ -17,6 +17,7 @@ import json
 import locale
 import math
 import queue
+import random
 import re
 import select
 import struct
@@ -181,15 +182,21 @@ _LEADING_TAG = re.compile(r"\s*\[[^\[\]]*\]")
 # Voice tags, e.g. [voice="Marc"], are the driver's own, not the API's; see
 # SynthDriver._voiceSegments.
 _VOICE_TAG = re.compile(
-	r"""\[\s*voice\s*=\s*["'\u201c\u201d\u201e]?\s*([^"'\u201c\u201d\u201e\[\]\n]*?)\s*["'\u201c\u201d\u201e]?\s*\]""",
+	r"""\[\s*voice\s*=\s*(?P<open>["'\u201c\u201d\u201e]?)\s*(?P<name>[^"'\u201c\u201d\u201e\[\]\n]*?)\s*"""
+	r"""(?P<close>["'\u201c\u201d\u201e]?)\s*\]""",
 	re.IGNORECASE,
 )
+# Without quotes, this name is a random voice from the voice list, e.g. [voice=random].
+# [voice="random"] is a voice named random.
+_RANDOM_VOICE = "random"
 # NVDA's symbol processing would rewrite a voice tag's quotes and equals sign, so
 # the whole tag is hidden, its name as one private use character per UTF-8 byte.
 _VOICE_OPEN = "\ue002"
 _VOICE_CLOSE = "\ue003"
+# Closes a tag whose name had no quotes, which matters for _RANDOM_VOICE.
+_VOICE_CLOSE_UNQUOTED = "\ue004"
 _VOICE_BYTE = 0xE100
-_HIDDEN_VOICE_TAG = re.compile("\ue002([\ue100-\ue1ff]*)\ue003")
+_HIDDEN_VOICE_TAG = re.compile("\ue002([\ue100-\ue1ff]*)([\ue003\ue004])")
 # The voice tagged last in each thread speaking with a driver instance other than
 # NVDA's own, as SoundWave creates one for each chunk of a long text.
 _renderVoices = weakref.WeakKeyDictionary()
@@ -595,6 +602,16 @@ def _addInput(inputs, voice, text):
 		inputs.append((voice, text))
 
 
+def _isQuoted(match):
+	"""Whether a _VOICE_TAG match gives its name in quotes."""
+	return bool(match.group("open") or match.group("close"))
+
+
+def _isRandomTag(match):
+	"""Whether a _VOICE_TAG match asks for a random voice: _RANDOM_VOICE without quotes."""
+	return not _isQuoted(match) and match.group("name").casefold() == _RANDOM_VOICE
+
+
 def _cutsIn(before):
 	"""Whether a voice tag after before comes mid-sentence: no punctuation or line break
 	before it, audio tags aside. A dialogue would pause there, so a new request starts."""
@@ -715,6 +732,8 @@ def _unhideText(text):
 	"""text with the tags hidden by _hideTags put back."""
 	def unhide(match):
 		name = bytes(ord(c) - _VOICE_BYTE for c in match.group(1)).decode("utf-8", "replace")
+		if match.group(2) == _VOICE_CLOSE_UNQUOTED:
+			return f"[voice={name}]"
 		return f'[voice="{name}"]'
 	text = _HIDDEN_VOICE_TAG.sub(unhide, text) if _VOICE_OPEN in text else text
 	return text.replace(_TAG_OPEN, "[").replace(_TAG_CLOSE, "]")
@@ -728,8 +747,9 @@ def _unhideTags(speechSequence):
 def _hideTags(text):
 	"""Swaps audio and voice tags in text for characters NVDA keeps."""
 	def hideVoice(match):
-		name = match.group(1).encode("utf-8")
-		return _VOICE_OPEN + "".join(chr(_VOICE_BYTE + byte) for byte in name) + _VOICE_CLOSE
+		name = match.group("name").encode("utf-8")
+		close = _VOICE_CLOSE if _isQuoted(match) else _VOICE_CLOSE_UNQUOTED
+		return _VOICE_OPEN + "".join(chr(_VOICE_BYTE + byte) for byte in name) + close
 
 	def hide(match):
 		tag = match.group()
@@ -3177,7 +3197,8 @@ class SynthDriver(BaseSynthDriver):
 
 	# --- Voice tags ---
 	# A voice tag switches voice until the next one, also in later speech, or until
-	# speech is cancelled. An empty name is the chosen voice. Only used while audio tags are on.
+	# speech is cancelled. An empty name is the chosen voice, and random without quotes a
+	# random one; see _randomVoice. Only used while audio tags are on.
 
 	def _dialogueFor(self, modelId):
 		"""Whether modelId gets text with several voices as one dialogue request.
@@ -3213,7 +3234,10 @@ class SynthDriver(BaseSynthDriver):
 			elif piece:
 				segments.append((voiceId, piece, bool(segments) and _cutsIn(text[:start])))
 			if match:
-				voiceId = self._voiceNamed(match.group(1), voiceId)
+				if _isRandomTag(match):
+					voiceId = self._randomVoice(voiceId)
+				else:
+					voiceId = self._voiceNamed(match.group("name"), voiceId)
 				start = match.end()
 		self._setTaggedVoice(voiceId)
 		return segments
@@ -3251,6 +3275,18 @@ class SynthDriver(BaseSynthDriver):
 			self._unknownVoiceNames.add(name)
 			log.warning(f"ElevenLabs: no usable voice on this account is named {name!r}, so its voice tag is ignored.")
 		return current
+
+	def _randomVoice(self, current):
+		"""A random voice from the voice list other than the one speaking, or current if there is none.
+		The list holds the voice types chosen in the ElevenLabs TTS settings; see _shownVoices."""
+		# Outside the lock, which synthesisVoice takes.
+		speaking = current or self.synthesisVoice
+		with self._voicesLock:
+			voices = list(self._shownVoices())
+		others = [voiceId for voiceId in voices if voiceId != speaking]
+		if not others:
+			return current
+		return random.choice(others)
 
 	# --- Models ---
 	# The account's own model list is offered, in release order. Which models and

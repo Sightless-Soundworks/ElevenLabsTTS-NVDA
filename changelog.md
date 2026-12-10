@@ -1,3 +1,6 @@
+V2.3.1 (12/10/2026):
+You can now change to a random voice when using voice tags.
+
 V2.3 (12/05/2026):
 The add-on now caches audio by default, so no credits are used when speaking a phrase that has already been spoken.
 You can now choose which voices to show: built-in voices, custom voices, or both. Voices are sorted alphabetically within their own group.

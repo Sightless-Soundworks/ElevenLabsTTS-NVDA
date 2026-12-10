@@ -49,7 +49,9 @@ One thing to be aware of: a configuration profile that selects another synthesiz
 
 While "Enable audio tags" is checked in NVDA's voice settings, a voice tag such as [voice="name"] switches to another voice on your account in the middle of the text. Everything after the tag is read with that voice until the next voice tag, also from line to line in say all. When you stop speech, the voice chosen in the voice settings is used again. The checkbox is only shown for models that take audio tags, which are Eleven v3 and v4.
 
-The name doesn't have to be complete: [voice="name"] also finds a voice named "name - calm narrator". You can use the voice's ID as well, and [voice=""] goes back to the voice chosen in the voice settings. A tag naming a voice that isn't on your account, or that the chosen model can't use, is skipped and noted in NVDA's log.
+The name doesn't have to be complete: [voice="name"] also finds a voice named "name - calm narrator". You can use the voice's ID as well, and [voice=""] goes back to the voice chosen in the voice settings.
+
+[voice=random], without quotes, switches to a random voice from the voice list, other than the one speaking, so it follows "Voices to show" in the ElevenLabs TTS category of NVDA's settings. Each such tag picks again, so the same text may be read with another voice the next time. With quotes, [voice="random"] is an ordinary tag that finds a voice named "random". A tag naming a voice that isn't on your account, or that the chosen model can't use, is skipped and noted in NVDA's log.
 
 Note: Activating "Enable audio tags" also lets you use tags supported by the ElevenLabs API, although tags such as [whispers] stay with the voice they were given to, so a new voice starts without them.
 
@@ -57,7 +59,7 @@ Note: Activating "Enable audio tags" also lets you use tags supported by the Ele
 
 ElevenLabs' built-in voices come first in the voice list, followed by your custom voices, each in alphabetical order. Custom voices are all the other voices on your account, such as voices you cloned, designed or added from the Voice Library.
 
-To list only one of the two groups, choose "Built-in voices only" or "Custom voices only" under "Voices to show" in the ElevenLabs TTS category of NVDA's settings. If you have no usable voices of the chosen kind, all voices are listed. Voice tags can still switch to any voice on your account.
+To list only one of the two groups, choose "Built-in voices only" or "Custom voices only" under "Voices to show" in the ElevenLabs TTS category of NVDA's settings. If you have no usable voices of the chosen kind, all voices are listed. Voice tags can still switch to any voice on your account, except [voice=random], which only picks from the list.
 
 ## Cache
 
