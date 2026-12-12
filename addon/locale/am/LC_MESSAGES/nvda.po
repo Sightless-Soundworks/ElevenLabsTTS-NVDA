@@ -351,3 +351,167 @@ msgstr "የቅርብ ጊዜውን የElevenLabs TTS ስሪት እየተጠቀሙ
 #. Translators: spoken when the check for a new version of the add-on fails.
 msgid "Could not check for updates. See the NVDA log for details."
 msgstr "ዝማኔዎችን መፈለግ አልተቻለም። ለዝርዝሮች የNVDA ምዝግብ ማስታወሻን ይመልከቱ።"
+
+#. Translators: item in NVDA's Tools menu that opens the ElevenLabs Tools dialog.
+msgid "&ElevenLabs Tools..."
+msgstr "የElevenLabs &መሳሪያዎች..."
+
+#. Translators: description of a command in Input Gestures.
+msgid "Open the ElevenLabs Tools dialog"
+msgstr "የElevenLabs መሳሪያዎችን መገናኛ ይክፈቱ"
+
+#. Translators: title of the ElevenLabs Tools dialog, and of its messages.
+msgid "ElevenLabs Tools"
+msgstr "የElevenLabs መሳሪያዎች"
+
+#. Translators: shown when ElevenLabs can't be reached; the reason follows.
+msgid "ElevenLabs could not be reached."
+msgstr "ElevenLabsን ማግኘት አልተቻለም።"
+
+#. Translators: shown when ElevenLabs refuses the API key for a tool, e.g. "...(HTTP 401)..."; ElevenLabs' explanation follows.
+msgid "ElevenLabs refused the API key (HTTP {status}). If the key's permissions are restricted, allow this tool for it on the ElevenLabs website."
+msgstr "ElevenLabs የAPI ቁልፉን አልተቀበለም (HTTP {status})። የቁልፉ ፈቃዶች የተገደቡ ከሆኑ በElevenLabs ድር ጣቢያ ላይ ይህን መሳሪያ ይፍቀዱለት።"
+
+#. Translators: shown when a tool's request fails, e.g. "...(HTTP 422)."; ElevenLabs' explanation follows.
+msgid "ElevenLabs returned an error (HTTP {status})."
+msgstr "ElevenLabs ስህተት መልሷል (HTTP {status})።"
+
+#. Translators: names a speaker in a transcript, e.g. "Speaker 2".
+msgid "Speaker {number}"
+msgstr "ተናጋሪ {number}"
+
+#. Translators: button that chooses the file a tool sends to ElevenLabs.
+msgid "&Browse..."
+msgstr "&አስስ..."
+
+#. Translators: title of the dialog choosing the file a tool sends to ElevenLabs.
+msgid "Choose a file"
+msgstr "ፋይል ይምረጡ"
+
+#. Translators: the file types offered when choosing a file for a tool.
+msgid "Audio and video files"
+msgstr "የድምፅ እና የቪዲዮ ፋይሎች"
+
+#. Translators: the file types offered when choosing a file for a tool.
+msgid "All files"
+msgstr "ሁሉም ፋይሎች"
+
+#. Translators: button that stops a tool's job while it runs.
+msgid "Sto&p"
+msgstr "አ&ቁም"
+
+#. Translators: shown when a tool is used before an API key has been added.
+msgid "Add an API key in the ElevenLabs TTS category of NVDA's settings first."
+msgstr "መጀመሪያ በNVDA ቅንብሮች ውስጥ ባለው ElevenLabs TTS ምድብ የAPI ቁልፍ ያክሉ።"
+
+#. Translators: shown when a tool's job fails unexpectedly.
+msgid "The job failed. See the NVDA log for details."
+msgstr "ሥራው አልተሳካም። ለዝርዝሮች የNVDA ምዝግብ ማስታወሻን ይመልከቱ።"
+
+#. Translators: shown and spoken once everything is sent, while ElevenLabs works on it.
+msgid "Waiting for ElevenLabs..."
+msgstr "ElevenLabsን በመጠበቅ ላይ..."
+
+#. Translators: shown and spoken when a tool's job has finished.
+msgid "Done."
+msgstr "ተጠናቋል።"
+
+#. Translators: shown and spoken when a tool's job is stopped.
+msgid "Stopped."
+msgstr "ቆሟል።"
+
+#. Translators: spoken when a tool's result has been saved.
+msgid "Saved"
+msgstr "ተቀምጧል"
+
+#. Translators: shown when a tool's result can't be saved.
+msgid "The file could not be saved. See the NVDA log for details."
+msgstr "ፋይሉን ማስቀመጥ አልተቻለም። ለዝርዝሮች የNVDA ምዝግብ ማስታወሻን ይመልከቱ።"
+
+#. Translators: the tab in the ElevenLabs Tools dialog that transcribes audio and video.
+msgid "Speech to text"
+msgstr "ንግግር ወደ ጽሑፍ"
+
+#. Translators: label of the box for the file or link to transcribe.
+msgid "Audio or video &file, or a link to one:"
+msgstr "የድምፅ ወይም የቪዲዮ &ፋይል፣ ወይም ወደ እሱ አገናኝ:"
+
+#. Translators: label of the box choosing a tool's model.
+msgid "&Model:"
+msgstr "&ሞዴል:"
+
+#. Translators: label of the box choosing the language spoken in the file to transcribe.
+msgid "&Language:"
+msgstr "&ቋንቋ:"
+
+#. Translators: checkbox that puts each speaker's turn on a line of its own in the transcript.
+msgid "Mark spea&kers"
+msgstr "&ተናጋሪዎችን ምልክት አድርግ"
+
+#. Translators: checkbox that marks sounds such as laughter in the transcript.
+msgid "Mark sounds such as laug&hter"
+msgstr "እንደ &ሳቅ ያሉ ድምፆችን ምልክት አድርግ"
+
+#. Translators: checkbox that leaves filler words such as "um" out of the transcript.
+msgid "Leave out filler &words"
+msgstr "&ሙሌት ቃላትን ተው"
+
+#. Translators: button that sends the file or link to ElevenLabs to be transcribed.
+msgid "&Transcribe"
+msgstr "&ገልብጥ ወደ ጽሑፍ"
+
+#. Translators: label of the box showing the transcript.
+msgid "T&ranscript:"
+msgstr "&የተገለበጠ ጽሑፍ:"
+
+#. Translators: button that saves a tool's result as a file.
+msgid "&Save as..."
+msgstr "አ&ስቀምጥ እንደ..."
+
+#. Translators: button that copies the transcript to the clipboard.
+msgid "Cop&y"
+msgstr "&ቅዳ"
+
+#. Translators: shown when Transcribe is pressed without a file or link that can be used.
+msgid "Choose an audio or video file, or enter a link to one."
+msgstr "የድምፅ ወይም የቪዲዮ ፋይል ይምረጡ፣ ወይም ወደ እሱ አገናኝ ያስገቡ።"
+
+#. Translators: shown and spoken while a link is sent to ElevenLabs.
+msgid "Sending the link to ElevenLabs..."
+msgstr "አገናኙን ወደ ElevenLabs በመላክ ላይ..."
+
+#. Translators: shown and spoken while a file is sent to ElevenLabs.
+msgid "Sending the file to ElevenLabs..."
+msgstr "ፋይሉን ወደ ElevenLabs በመላክ ላይ..."
+
+#. Translators: shown and spoken when ElevenLabs heard no speech.
+msgid "ElevenLabs found no speech."
+msgstr "ElevenLabs ንግግር አላገኘም።"
+
+#. Translators: title of the dialog saving the transcript.
+msgid "Save transcript"
+msgstr "የተገለበጠውን ጽሑፍ አስቀምጥ"
+
+#. Translators: the file types a transcript can be saved as.
+msgid "Text"
+msgstr "ጽሑፍ"
+
+#. Translators: the file types a transcript can be saved as.
+msgid "Subtitles"
+msgstr "የግርጌ ጽሑፎች"
+
+#. Translators: shown when a transcript has no times to make subtitles from.
+msgid "This transcript has no times, so it can't be saved as subtitles."
+msgstr "ይህ የተገለበጠ ጽሑፍ ጊዜዎች የሉትም፣ ስለዚህ እንደ የግርጌ ጽሑፍ ሊቀመጥ አይችልም።"
+
+#. Translators: spoken when the transcript has been copied to the clipboard.
+msgid "Transcript copied"
+msgstr "የተገለበጠው ጽሑፍ ተቀድቷል"
+
+#. Translators: asked when closing the ElevenLabs Tools dialog while a tool's job runs.
+msgid "A job is running. Stop it and close?"
+msgstr "ሥራ እየሄደ ነው። አቁሞ ይዘጋ?"
+
+#. Translators: asked when closing the ElevenLabs Tools dialog with a result that hasn't been saved.
+msgid "Some results haven't been saved. Close anyway?"
+msgstr "አንዳንድ ውጤቶች አልተቀመጡም። ቢሆንም ይዘጋ?"

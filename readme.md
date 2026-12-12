@@ -67,6 +67,22 @@ While "Cache utterances" is checked in NVDA's voice settings, which it is by def
 
 The cache is kept in memory and holds about six minutes of audio, dropping what was used least recently first. It is emptied when NVDA exits, and when you uncheck the box.
 
+## ElevenLabs Tools
+
+"ElevenLabs Tools..." in NVDA's Tools menu opens a dialog with more of what ElevenLabs can do, each tool on its own tab. Switch tabs with control+tab. The tools work whether or not you're using the synth, with the API key chosen in the ElevenLabs TTS category of NVDA's settings. If the key's permissions are restricted, it needs each tool you use as well.
+
+A tool sends what you give it to ElevenLabs when you press its button. A progress bar and a status line show how it's going, and NVDA tells you when it's done. "Stop" stops a job that is running. Once everything has been sent, ElevenLabs may still finish the job and count it towards your usage, though the add-on ignores the result. The tools count towards your usage as they do on the ElevenLabs website.
+
+Close the dialog with "Close" or Escape. If a job is running, or a result hasn't been saved, you're asked first.
+
+The dialog has no keyboard command of its own, but you can give it one in NVDA's Input Gestures, under "ElevenLabs speech synthesizer".
+
+### Speech to text
+
+The Speech to text tab writes down what is said in an audio or video file. Choose the file with "Browse...", or type its path or a link to it, such as a YouTube video, and press "Transcribe" or Enter. The language is detected by itself, but choosing it may make the transcript more accurate. "Mark speakers" puts each speaker's turn on a line of its own, such as "Speaker 1: ...", "Mark sounds such as laughter" adds sounds in brackets, and "Leave out filler words" drops words such as "um" and false starts. The choices are remembered for next time.
+
+Once the transcript is ready, NVDA moves to it, so you can read it with the arrow keys. Save it with "Save as...", as text or as subtitles in SRT format, or copy it with "Copy".
+
 ## Updates
 
 As NVDA starts, the add-on checks whether a newer version has been released on GitHub, and if so, asks whether you want to update. If you answer Yes, the new version is downloaded and installed, the downloaded file is deleted, and NVDA offers to restart so the new version is used. You can also check at any time with the "Check for updates..." button in the ElevenLabs TTS category of NVDA's settings.
@@ -80,3 +96,5 @@ Press NVDA+shift+u to hear how many credits you've used on your ElevenLabs accou
 Press NVDA+shift+v to reload the list of voices and models your ElevenLabs account can use. This is handy if you've upgraded your subscription while using the add-on.
 
 Press NVDA+shift+t to switch between the synthesizer for navigation and ElevenLabs for all speech. Switching back on uses the synthesizer you last chose in the settings.
+
+Opening the ElevenLabs Tools dialog has no command by default; you can assign one in Input Gestures.

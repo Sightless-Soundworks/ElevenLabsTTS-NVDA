@@ -356,3 +356,167 @@ msgstr "Sie haben die neueste Version von ElevenLabs TTS."
 #. Translators: spoken when the check for a new version of the add-on fails.
 msgid "Could not check for updates. See the NVDA log for details."
 msgstr "Es konnte nicht nach Updates gesucht werden. Einzelheiten finden Sie im NVDA-Protokoll."
+
+#. Translators: item in NVDA's Tools menu that opens the ElevenLabs Tools dialog.
+msgid "&ElevenLabs Tools..."
+msgstr "&ElevenLabs-Werkzeuge..."
+
+#. Translators: description of a command in Input Gestures.
+msgid "Open the ElevenLabs Tools dialog"
+msgstr "Den Dialog ElevenLabs-Werkzeuge öffnen"
+
+#. Translators: title of the ElevenLabs Tools dialog, and of its messages.
+msgid "ElevenLabs Tools"
+msgstr "ElevenLabs-Werkzeuge"
+
+#. Translators: shown when ElevenLabs can't be reached; the reason follows.
+msgid "ElevenLabs could not be reached."
+msgstr "ElevenLabs konnte nicht erreicht werden."
+
+#. Translators: shown when ElevenLabs refuses the API key for a tool, e.g. "...(HTTP 401)..."; ElevenLabs' explanation follows.
+msgid "ElevenLabs refused the API key (HTTP {status}). If the key's permissions are restricted, allow this tool for it on the ElevenLabs website."
+msgstr "ElevenLabs hat den API-Schlüssel abgelehnt (HTTP {status}). Wenn die Berechtigungen des Schlüssels eingeschränkt sind, erlauben Sie ihm dieses Werkzeug auf der Website von ElevenLabs."
+
+#. Translators: shown when a tool's request fails, e.g. "...(HTTP 422)."; ElevenLabs' explanation follows.
+msgid "ElevenLabs returned an error (HTTP {status})."
+msgstr "ElevenLabs hat einen Fehler gemeldet (HTTP {status})."
+
+#. Translators: names a speaker in a transcript, e.g. "Speaker 2".
+msgid "Speaker {number}"
+msgstr "Sprecher {number}"
+
+#. Translators: button that chooses the file a tool sends to ElevenLabs.
+msgid "&Browse..."
+msgstr "&Durchsuchen..."
+
+#. Translators: title of the dialog choosing the file a tool sends to ElevenLabs.
+msgid "Choose a file"
+msgstr "Datei wählen"
+
+#. Translators: the file types offered when choosing a file for a tool.
+msgid "Audio and video files"
+msgstr "Audio- und Videodateien"
+
+#. Translators: the file types offered when choosing a file for a tool.
+msgid "All files"
+msgstr "Alle Dateien"
+
+#. Translators: button that stops a tool's job while it runs.
+msgid "Sto&p"
+msgstr "Sto&ppen"
+
+#. Translators: shown when a tool is used before an API key has been added.
+msgid "Add an API key in the ElevenLabs TTS category of NVDA's settings first."
+msgstr "Fügen Sie zuerst einen API-Schlüssel in der Kategorie ElevenLabs TTS der NVDA-Einstellungen hinzu."
+
+#. Translators: shown when a tool's job fails unexpectedly.
+msgid "The job failed. See the NVDA log for details."
+msgstr "Der Auftrag ist fehlgeschlagen. Einzelheiten finden Sie im NVDA-Protokoll."
+
+#. Translators: shown and spoken once everything is sent, while ElevenLabs works on it.
+msgid "Waiting for ElevenLabs..."
+msgstr "Warte auf ElevenLabs..."
+
+#. Translators: shown and spoken when a tool's job has finished.
+msgid "Done."
+msgstr "Fertig."
+
+#. Translators: shown and spoken when a tool's job is stopped.
+msgid "Stopped."
+msgstr "Gestoppt."
+
+#. Translators: spoken when a tool's result has been saved.
+msgid "Saved"
+msgstr "Gespeichert"
+
+#. Translators: shown when a tool's result can't be saved.
+msgid "The file could not be saved. See the NVDA log for details."
+msgstr "Die Datei konnte nicht gespeichert werden. Einzelheiten finden Sie im NVDA-Protokoll."
+
+#. Translators: the tab in the ElevenLabs Tools dialog that transcribes audio and video.
+msgid "Speech to text"
+msgstr "Sprache zu Text"
+
+#. Translators: label of the box for the file or link to transcribe.
+msgid "Audio or video &file, or a link to one:"
+msgstr "&Audio- oder Videodatei oder ein Link darauf:"
+
+#. Translators: label of the box choosing a tool's model.
+msgid "&Model:"
+msgstr "&Modell:"
+
+#. Translators: label of the box choosing the language spoken in the file to transcribe.
+msgid "&Language:"
+msgstr "&Sprache:"
+
+#. Translators: checkbox that puts each speaker's turn on a line of its own in the transcript.
+msgid "Mark spea&kers"
+msgstr "Sprec&her kennzeichnen"
+
+#. Translators: checkbox that marks sounds such as laughter in the transcript.
+msgid "Mark sounds such as laug&hter"
+msgstr "Geräusche wie &Lachen kennzeichnen"
+
+#. Translators: checkbox that leaves filler words such as "um" out of the transcript.
+msgid "Leave out filler &words"
+msgstr "&Füllwörter weglassen"
+
+#. Translators: button that sends the file or link to ElevenLabs to be transcribed.
+msgid "&Transcribe"
+msgstr "&Transkribieren"
+
+#. Translators: label of the box showing the transcript.
+msgid "T&ranscript:"
+msgstr "T&ranskript:"
+
+#. Translators: button that saves a tool's result as a file.
+msgid "&Save as..."
+msgstr "Speichern &unter..."
+
+#. Translators: button that copies the transcript to the clipboard.
+msgid "Cop&y"
+msgstr "Kop&ieren"
+
+#. Translators: shown when Transcribe is pressed without a file or link that can be used.
+msgid "Choose an audio or video file, or enter a link to one."
+msgstr "Wählen Sie eine Audio- oder Videodatei oder geben Sie einen Link darauf ein."
+
+#. Translators: shown and spoken while a link is sent to ElevenLabs.
+msgid "Sending the link to ElevenLabs..."
+msgstr "Link wird an ElevenLabs gesendet..."
+
+#. Translators: shown and spoken while a file is sent to ElevenLabs.
+msgid "Sending the file to ElevenLabs..."
+msgstr "Datei wird an ElevenLabs gesendet..."
+
+#. Translators: shown and spoken when ElevenLabs heard no speech.
+msgid "ElevenLabs found no speech."
+msgstr "ElevenLabs hat keine Sprache gefunden."
+
+#. Translators: title of the dialog saving the transcript.
+msgid "Save transcript"
+msgstr "Transkript speichern"
+
+#. Translators: the file types a transcript can be saved as.
+msgid "Text"
+msgstr "Text"
+
+#. Translators: the file types a transcript can be saved as.
+msgid "Subtitles"
+msgstr "Untertitel"
+
+#. Translators: shown when a transcript has no times to make subtitles from.
+msgid "This transcript has no times, so it can't be saved as subtitles."
+msgstr "Dieses Transkript hat keine Zeitangaben und kann daher nicht als Untertitel gespeichert werden."
+
+#. Translators: spoken when the transcript has been copied to the clipboard.
+msgid "Transcript copied"
+msgstr "Transkript kopiert"
+
+#. Translators: asked when closing the ElevenLabs Tools dialog while a tool's job runs.
+msgid "A job is running. Stop it and close?"
+msgstr "Ein Auftrag läuft. Stoppen und schliessen?"
+
+#. Translators: asked when closing the ElevenLabs Tools dialog with a result that hasn't been saved.
+msgid "Some results haven't been saved. Close anyway?"
+msgstr "Einige Ergebnisse wurden nicht gespeichert. Trotzdem schliessen?"

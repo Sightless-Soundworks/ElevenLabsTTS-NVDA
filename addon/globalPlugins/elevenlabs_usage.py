@@ -4,7 +4,8 @@
 #   NVDA+Shift+V: check again which voices and models this account can use,
 #     e.g. after changing plan.
 #   NVDA+Shift+T: switch the synthesizer for navigation on and off.
-# All can be changed in Input Gestures, under "ElevenLabs speech synthesizer".
+# All can be changed in Input Gestures, under "ElevenLabs speech synthesizer", where
+# opening the ElevenLabs Tools dialog, also in NVDA's Tools menu, can be given one.
 # As NVDA starts, it also checks for a new version of the add-on.
 
 import json
@@ -27,6 +28,7 @@ from scriptHandler import script
 from synthDriverHandler import getSynth
 from synthDrivers import _elevenlabsNavigation as _navigation
 from synthDrivers import _elevenlabsSettings as _settings
+from synthDrivers import _elevenlabsTools as _tools
 from synthDrivers import _elevenlabsUpdate as _update
 
 try:
@@ -396,14 +398,40 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	def __init__(self):
 		super().__init__()
+		self._toolsMenuItem = None
 		if not globalVars.appArgs.secure:
 			NVDASettingsDialog.categoryClasses.append(ElevenLabsSettingsPanel)
+			toolsMenu = gui.mainFrame.sysTrayIcon.toolsMenu
+			# Translators: item in NVDA's Tools menu that opens the ElevenLabs Tools dialog.
+			self._toolsMenuItem = toolsMenu.Append(wx.ID_ANY, _("&ElevenLabs Tools..."))
+			gui.mainFrame.sysTrayIcon.Bind(wx.EVT_MENU, self._onTools, self._toolsMenuItem)
 		_update.checkAtStartup()
 
 	def terminate(self):
 		if ElevenLabsSettingsPanel in NVDASettingsDialog.categoryClasses:
 			NVDASettingsDialog.categoryClasses.remove(ElevenLabsSettingsPanel)
+		if self._toolsMenuItem is not None:
+			try:
+				gui.mainFrame.sysTrayIcon.toolsMenu.Remove(self._toolsMenuItem)
+			except Exception:
+				# NVDA may be exiting, with the menu already gone.
+				log.debugWarning("ElevenLabs: could not remove the Tools menu item", exc_info=True)
+			self._toolsMenuItem = None
 		super().terminate()
+
+	def _onTools(self, evt):
+		_tools.show()
+
+	@script(
+		# Translators: description of a command in Input Gestures.
+		description=_("Open the ElevenLabs Tools dialog"),
+		category=CATEGORY,
+	)
+	def script_openTools(self, gesture):
+		if globalVars.appArgs.secure:
+			return
+		# Once the script has finished, as NVDA's own commands open dialogs.
+		wx.CallAfter(_tools.show)
 
 	@script(
 		# Translators: description of a command in Input Gestures.

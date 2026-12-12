@@ -352,3 +352,167 @@ msgstr "អ្នកមានកំណែចុងក្រោយបំផុត
 #. Translators: spoken when the check for a new version of the add-on fails.
 msgid "Could not check for updates. See the NVDA log for details."
 msgstr "មិនអាចពិនិត្យរកកំណែថ្មីបានទេ។ សូមមើលកំណត់ហេតុ NVDA សម្រាប់ព័ត៌មានលម្អិត។"
+
+#. Translators: item in NVDA's Tools menu that opens the ElevenLabs Tools dialog.
+msgid "&ElevenLabs Tools..."
+msgstr "ឧបករណ៍ ElevenLabs (&E)..."
+
+#. Translators: description of a command in Input Gestures.
+msgid "Open the ElevenLabs Tools dialog"
+msgstr "បើកប្រអប់ឧបករណ៍ ElevenLabs"
+
+#. Translators: title of the ElevenLabs Tools dialog, and of its messages.
+msgid "ElevenLabs Tools"
+msgstr "ឧបករណ៍ ElevenLabs"
+
+#. Translators: shown when ElevenLabs can't be reached; the reason follows.
+msgid "ElevenLabs could not be reached."
+msgstr "មិនអាចភ្ជាប់ទៅ ElevenLabs បានទេ។"
+
+#. Translators: shown when ElevenLabs refuses the API key for a tool, e.g. "...(HTTP 401)..."; ElevenLabs' explanation follows.
+msgid "ElevenLabs refused the API key (HTTP {status}). If the key's permissions are restricted, allow this tool for it on the ElevenLabs website."
+msgstr "ElevenLabs បានបដិសេធសោ API (HTTP {status})។ ប្រសិនបើការអនុញ្ញាតរបស់សោត្រូវបានកំណត់ សូមអនុញ្ញាតឧបករណ៍នេះសម្រាប់វានៅលើគេហទំព័រ ElevenLabs។"
+
+#. Translators: shown when a tool's request fails, e.g. "...(HTTP 422)."; ElevenLabs' explanation follows.
+msgid "ElevenLabs returned an error (HTTP {status})."
+msgstr "ElevenLabs បានបញ្ជូនកំហុសមកវិញ (HTTP {status})។"
+
+#. Translators: names a speaker in a transcript, e.g. "Speaker 2".
+msgid "Speaker {number}"
+msgstr "អ្នកនិយាយ {number}"
+
+#. Translators: button that chooses the file a tool sends to ElevenLabs.
+msgid "&Browse..."
+msgstr "រុករក (&B)..."
+
+#. Translators: title of the dialog choosing the file a tool sends to ElevenLabs.
+msgid "Choose a file"
+msgstr "ជ្រើសឯកសារ"
+
+#. Translators: the file types offered when choosing a file for a tool.
+msgid "Audio and video files"
+msgstr "ឯកសារសំឡេង និងវីដេអូ"
+
+#. Translators: the file types offered when choosing a file for a tool.
+msgid "All files"
+msgstr "ឯកសារទាំងអស់"
+
+#. Translators: button that stops a tool's job while it runs.
+msgid "Sto&p"
+msgstr "បញ្ឈប់ (&P)"
+
+#. Translators: shown when a tool is used before an API key has been added.
+msgid "Add an API key in the ElevenLabs TTS category of NVDA's settings first."
+msgstr "សូមបន្ថែមសោ API ក្នុងប្រភេទ ElevenLabs TTS នៃការកំណត់ NVDA ជាមុនសិន។"
+
+#. Translators: shown when a tool's job fails unexpectedly.
+msgid "The job failed. See the NVDA log for details."
+msgstr "ការងារបានបរាជ័យ។ សូមមើលកំណត់ហេតុ NVDA សម្រាប់ព័ត៌មានលម្អិត។"
+
+#. Translators: shown and spoken once everything is sent, while ElevenLabs works on it.
+msgid "Waiting for ElevenLabs..."
+msgstr "កំពុងរង់ចាំ ElevenLabs..."
+
+#. Translators: shown and spoken when a tool's job has finished.
+msgid "Done."
+msgstr "រួចរាល់។"
+
+#. Translators: shown and spoken when a tool's job is stopped.
+msgid "Stopped."
+msgstr "បានបញ្ឈប់។"
+
+#. Translators: spoken when a tool's result has been saved.
+msgid "Saved"
+msgstr "បានរក្សាទុក"
+
+#. Translators: shown when a tool's result can't be saved.
+msgid "The file could not be saved. See the NVDA log for details."
+msgstr "មិនអាចរក្សាទុកឯកសារបានទេ។ សូមមើលកំណត់ហេតុ NVDA សម្រាប់ព័ត៌មានលម្អិត។"
+
+#. Translators: the tab in the ElevenLabs Tools dialog that transcribes audio and video.
+msgid "Speech to text"
+msgstr "សំនៀងទៅជាអត្ថបទ"
+
+#. Translators: label of the box for the file or link to transcribe.
+msgid "Audio or video &file, or a link to one:"
+msgstr "ឯកសារសំឡេង ឬវីដេអូ ឬតំណទៅវា (&F):"
+
+#. Translators: label of the box choosing a tool's model.
+msgid "&Model:"
+msgstr "គំរូ (&M):"
+
+#. Translators: label of the box choosing the language spoken in the file to transcribe.
+msgid "&Language:"
+msgstr "ភាសា (&L):"
+
+#. Translators: checkbox that puts each speaker's turn on a line of its own in the transcript.
+msgid "Mark spea&kers"
+msgstr "សម្គាល់អ្នកនិយាយ (&K)"
+
+#. Translators: checkbox that marks sounds such as laughter in the transcript.
+msgid "Mark sounds such as laug&hter"
+msgstr "សម្គាល់សំឡេងដូចជាសំណើច (&H)"
+
+#. Translators: checkbox that leaves filler words such as "um" out of the transcript.
+msgid "Leave out filler &words"
+msgstr "លុបពាក្យបំពេញ (&W)"
+
+#. Translators: button that sends the file or link to ElevenLabs to be transcribed.
+msgid "&Transcribe"
+msgstr "ចម្លងជាអត្ថបទ (&T)"
+
+#. Translators: label of the box showing the transcript.
+msgid "T&ranscript:"
+msgstr "អត្ថបទចម្លង (&R):"
+
+#. Translators: button that saves a tool's result as a file.
+msgid "&Save as..."
+msgstr "រក្សាទុកជា (&S)..."
+
+#. Translators: button that copies the transcript to the clipboard.
+msgid "Cop&y"
+msgstr "ចម្លង (&Y)"
+
+#. Translators: shown when Transcribe is pressed without a file or link that can be used.
+msgid "Choose an audio or video file, or enter a link to one."
+msgstr "សូមជ្រើសឯកសារសំឡេង ឬវីដេអូ ឬបញ្ចូលតំណទៅវា។"
+
+#. Translators: shown and spoken while a link is sent to ElevenLabs.
+msgid "Sending the link to ElevenLabs..."
+msgstr "កំពុងផ្ញើតំណទៅ ElevenLabs..."
+
+#. Translators: shown and spoken while a file is sent to ElevenLabs.
+msgid "Sending the file to ElevenLabs..."
+msgstr "កំពុងផ្ញើឯកសារទៅ ElevenLabs..."
+
+#. Translators: shown and spoken when ElevenLabs heard no speech.
+msgid "ElevenLabs found no speech."
+msgstr "ElevenLabs រកមិនឃើញសំនៀងទេ។"
+
+#. Translators: title of the dialog saving the transcript.
+msgid "Save transcript"
+msgstr "រក្សាទុកអត្ថបទចម្លង"
+
+#. Translators: the file types a transcript can be saved as.
+msgid "Text"
+msgstr "អត្ថបទ"
+
+#. Translators: the file types a transcript can be saved as.
+msgid "Subtitles"
+msgstr "ចំណងជើងរង"
+
+#. Translators: shown when a transcript has no times to make subtitles from.
+msgid "This transcript has no times, so it can't be saved as subtitles."
+msgstr "អត្ថបទចម្លងនេះគ្មានពេលវេលាទេ ដូច្នេះមិនអាចរក្សាទុកជាចំណងជើងរងបានទេ។"
+
+#. Translators: spoken when the transcript has been copied to the clipboard.
+msgid "Transcript copied"
+msgstr "បានចម្លងអត្ថបទចម្លង"
+
+#. Translators: asked when closing the ElevenLabs Tools dialog while a tool's job runs.
+msgid "A job is running. Stop it and close?"
+msgstr "ការងារមួយកំពុងដំណើរការ។ បញ្ឈប់វា ហើយបិទ?"
+
+#. Translators: asked when closing the ElevenLabs Tools dialog with a result that hasn't been saved.
+msgid "Some results haven't been saved. Close anyway?"
+msgstr "លទ្ធផលខ្លះមិនទាន់បានរក្សាទុកទេ។ បិទដដែល?"

@@ -1,0 +1,183 @@
+# -*- coding: utf-8 -*-
+# Requests from the ElevenLabs Tools dialog. Unlike the driver's own, they may send
+# large files and take minutes, so the body is read from disk as it's sent and the
+# upload can be cancelled.
+#
+# The leading underscore keeps NVDA from listing this module as a synthesizer.
+
+import json
+import mimetypes
+import os
+import uuid
+from urllib import request as urlrequest
+from urllib.error import HTTPError, URLError
+
+# Bytes read from a file at a time while it's sent.
+CHUNK_SIZE = 64 * 1024
+# Seconds the server may stay silent, e.g. while it transcribes a long file.
+TIMEOUT = 900
+
+
+class ApiError(Exception):
+	"""A request that failed. status is the HTTP status, None if ElevenLabs couldn't be
+	reached, and detail ElevenLabs' explanation, or why it couldn't be reached."""
+
+	def __init__(self, status, detail):
+		super().__init__(f"HTTP {status}: {detail}" if status else detail)
+		self.status = status
+		self.detail = detail
+
+
+class Cancelled(Exception):
+	"""The request was cancelled. Not an OSError, so urllib doesn't wrap it."""
+
+
+def _apiBase():
+	# The driver's, so the address is kept in one place.
+	from synthDrivers.elevenlabs import API_BASE
+
+	return API_BASE
+
+
+def _quote(value):
+	"""value as a quoted string in a multipart header, the way browsers send it."""
+	value = value.replace("\r", " ").replace("\n", " ").replace('"', "%22")
+	return f'"{value}"'.encode("utf-8")
+
+
+def _formValue(value):
+	if isinstance(value, bool):
+		return "true" if value else "false"
+	return str(value)
+
+
+class _MultipartBody:
+	"""A multipart/form-data body that reads its files as it's sent.
+
+	fields are (name, value) pairs and files (name, path) pairs. cancel is an Event
+	that stops the upload, and progress, if given, is called with the bytes sent and
+	the total."""
+
+	def __init__(self, fields, files, cancel, progress=None):
+		self.boundary = uuid.uuid4().hex
+		self._cancel = cancel
+		self._progress = progress
+		# bytes, or the path of a file to send.
+		self._parts = []
+		for name, value in fields:
+			self._parts.append(
+				self._header(name)
+				+ b"\r\n\r\n"
+				+ _formValue(value).encode("utf-8")
+				+ b"\r\n"
+			)
+		for name, path in files:
+			contentType = mimetypes.guess_type(path)[0] or "application/octet-stream"
+			self._parts.append(
+				self._header(name)
+				+ b"; filename="
+				+ _quote(os.path.basename(path))
+				+ f"\r\nContent-Type: {contentType}\r\n\r\n".encode("ascii")
+			)
+			self._parts.append(path)
+			self._parts.append(b"\r\n")
+		self._parts.append(f"--{self.boundary}--\r\n".encode("ascii"))
+		self.length = sum(
+			os.path.getsize(part) if isinstance(part, str) else len(part) for part in self._parts
+		)
+		self._sent = 0
+		self._file = None
+
+	def _header(self, name):
+		return f"--{self.boundary}\r\nContent-Disposition: form-data; name=".encode("ascii") + _quote(name)
+
+	def read(self, size=-1):
+		"""Up to size bytes; http.client sends the body by calling this until it's empty."""
+		if self._cancel.is_set():
+			self.close()
+			raise Cancelled()
+		size = CHUNK_SIZE if size is None or size < 0 else size
+		data = b""
+		while not data and self._parts:
+			part = self._parts[0]
+			if isinstance(part, bytes):
+				data = part
+				self._parts.pop(0)
+			else:
+				if self._file is None:
+					self._file = open(part, "rb")
+				data = self._file.read(min(size, CHUNK_SIZE))
+				if not data:
+					self.close()
+					self._parts.pop(0)
+		self._sent += len(data)
+		if data and self._progress is not None:
+			self._progress(self._sent, self.length)
+		return data
+
+	def close(self):
+		if self._file is not None:
+			self._file.close()
+			self._file = None
+
+
+def _detail(body):
+	"""ElevenLabs' explanation in an error response, as plain text."""
+	try:
+		data = json.loads(body)
+	except ValueError:
+		return body.strip()[:300]
+	detail = data.get("detail", data) if isinstance(data, dict) else data
+	if isinstance(detail, dict):
+		return str(detail.get("message") or detail.get("status") or detail)
+	if isinstance(detail, list):
+		# A validation error lists each field that was refused.
+		return "; ".join(str(item.get("msg", item)) if isinstance(item, dict) else str(item) for item in detail)
+	return str(detail)
+
+
+def postForm(path, key, cancel, fields=(), files=(), progress=None):
+	"""POSTs a multipart form to path, e.g. /v1/speech-to-text, and returns the JSON answer.
+
+	Raises Cancelled if cancel is set before the answer is read, and ApiError if the
+	request fails."""
+	try:
+		body = _MultipartBody(fields, files, cancel, progress)
+	except OSError as e:
+		# E.g. a file that was moved since it was chosen.
+		raise ApiError(None, str(e))
+	req = urlrequest.Request(
+		f"{_apiBase()}{path}",
+		data=body,
+		method="POST",
+		headers={
+			"xi-api-key": key,
+			"Accept": "application/json",
+			"Content-Type": f"multipart/form-data; boundary={body.boundary}",
+			# Given, so http.client doesn't send the body in chunked encoding.
+			"Content-Length": str(body.length),
+		},
+	)
+	try:
+		with urlrequest.urlopen(req, timeout=TIMEOUT) as resp:
+			answer = resp.read()
+	except HTTPError as e:
+		try:
+			detail = _detail(e.read().decode("utf-8", "replace"))
+		except Exception:
+			detail = ""
+		raise ApiError(e.code, detail)
+	except URLError as e:
+		raise ApiError(None, str(e.reason))
+	except OSError as e:
+		# Also a file that can't be read.
+		raise ApiError(None, str(e))
+	finally:
+		body.close()
+	# An answer that comes after the user cancelled is ignored.
+	if cancel.is_set():
+		raise Cancelled()
+	try:
+		return json.loads(answer.decode("utf-8"))
+	except ValueError as e:
+		raise ApiError(None, f"ElevenLabs sent a response that could not be read: {e}")
