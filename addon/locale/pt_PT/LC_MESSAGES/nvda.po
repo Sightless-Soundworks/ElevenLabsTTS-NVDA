@@ -676,3 +676,15 @@ msgstr "I&ntensidade da melodia em percentagem:"
 #. Translators: label of how much of the voice's speaking rate and pauses Voice Changer v2 uses, from 0 to 100.
 msgid "&Cadence strength in percent:"
 msgstr "Intensidade da &cadência em percentagem:"
+
+#. Translators: the tab in the ElevenLabs Tools dialog that removes background noise from speech.
+msgid "Voice isolator"
+msgstr "Isolador de voz"
+
+#. Translators: label of the box for the audio or video file to take the speech from.
+msgid "Audio or video &file:"
+msgstr "&Ficheiro de áudio ou vídeo:"
+
+#. Translators: button that sends the file to ElevenLabs to take the speech out of it.
+msgid "&Isolate voice"
+msgstr "&Isolar voz"

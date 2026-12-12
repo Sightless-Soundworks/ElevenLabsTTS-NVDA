@@ -108,6 +108,10 @@ Voice Changer v2 has more settings, which are only available when it's the chose
 
 The accent, melody and cadence settings are for speech only, and the pitch shift for singing only. The tab remembers your choices for next time.
 
+### Voice isolator
+
+The Voice isolator tab takes the speech out of an audio or video file, leaving out background noise, music and other sounds, for example to clean up a recording made outdoors. Choose the file and press "Isolate voice". "Play" plays the result and "Save as..." saves it, named after the file.
+
 ## Updates
 
 As NVDA starts, the add-on checks whether a newer version has been released on GitHub, and if so, asks whether you want to update. If you answer Yes, the new version is downloaded and installed, the downloaded file is deleted, and NVDA offers to restart so the new version is used. You can also check at any time with the "Check for updates..." button in the ElevenLabs TTS category of NVDA's settings.

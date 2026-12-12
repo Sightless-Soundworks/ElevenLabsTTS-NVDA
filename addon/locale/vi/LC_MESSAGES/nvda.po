@@ -674,3 +674,15 @@ msgstr "Mức giai điệu th&eo phần trăm:"
 #. Translators: label of how much of the voice's speaking rate and pauses Voice Changer v2 uses, from 0 to 100.
 msgid "&Cadence strength in percent:"
 msgstr "Mức nhịp điệ&u theo phần trăm:"
+
+#. Translators: the tab in the ElevenLabs Tools dialog that removes background noise from speech.
+msgid "Voice isolator"
+msgstr "Tách giọng nói"
+
+#. Translators: label of the box for the audio or video file to take the speech from.
+msgid "Audio or video &file:"
+msgstr "&Tệp âm thanh hoặc video:"
+
+#. Translators: button that sends the file to ElevenLabs to take the speech out of it.
+msgid "&Isolate voice"
+msgstr "Tách g&iọng nói"

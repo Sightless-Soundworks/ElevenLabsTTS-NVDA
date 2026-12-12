@@ -1269,6 +1269,9 @@ class _FileAudioTab(_AudioToolTab):
 
 	splitsLongFiles = False
 
+	# Whether the endpoint takes output_format; one that doesn't says what it sends.
+	choosesFormat = True
+
 	def defaultName(self):
 		# Named after the file it was made from, without overwriting it.
 		name = os.path.splitext(os.path.basename(self._source.GetValue().strip()))[0]
@@ -1286,10 +1289,11 @@ class _FileAudioTab(_AudioToolTab):
 			return None
 		path, fields = request
 
+		if self.choosesFormat:
+			path = f"{path}?output_format={AUDIO_FORMAT}"
+
 		def send(key, cancel, file, progress):
-			return _api.postFormForAudio(
-				f"{path}?output_format={AUDIO_FORMAT}", key, cancel, fields, [(self.fileField, file)], progress
-			)
+			return _api.postFormForAudio(path, key, cancel, fields, [(self.fileField, file)], progress)
 
 		def job(key, cancel, report):
 			if not self.splitsLongFiles:
@@ -1460,8 +1464,27 @@ class _VoiceChangerTab(_FileAudioTab):
 		return f"/v1/speech-to-speech/{options['voice']}", fields
 
 
+class _VoiceIsolatorTab(_FileAudioTab):
+	"""Takes the speech out of an audio or video file, without background noise and music."""
+
+	# Translators: the tab in the ElevenLabs Tools dialog that removes background noise from speech.
+	title = _("Voice isolator")
+	fileField = "audio"
+	choosesFormat = False
+
+	def makeControls(self):
+		# Translators: label of the box for the audio or video file to take the speech from.
+		self._source = self._addFileBox(_("Audio or video &file:"))
+		# Translators: button that sends the file to ElevenLabs to take the speech out of it.
+		self._addJobControls(_("&Isolate voice"))
+		self._addAudioResult()
+
+	def _request(self):
+		return "/v1/audio-isolation", []
+
+
 # The tools' tabs, in the order they're shown.
-TABS = (_SpeechToTextTab, _TextToAudioTab, _VoiceChangerTab)
+TABS = (_SpeechToTextTab, _TextToAudioTab, _VoiceChangerTab, _VoiceIsolatorTab)
 
 
 class ToolsDialog(wx.Dialog):
