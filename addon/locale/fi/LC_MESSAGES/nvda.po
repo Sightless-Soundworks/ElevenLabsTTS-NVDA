@@ -714,3 +714,43 @@ msgstr "Kuvaile ääni ensin."
 #. Translators: shown and spoken while ElevenLabs makes the sound effect.
 msgid "Generating the sound..."
 msgstr "Luodaan ääntä..."
+
+#. Translators: the tab in the ElevenLabs Tools dialog that dubs a recording into another language.
+msgid "Dubbing"
+msgstr "Jälkiäänitys"
+
+#. Translators: label of the box choosing the language spoken in the file to dub.
+msgid "S&ource language:"
+msgstr "&Lähdekieli:"
+
+#. Translators: label of the box choosing the language to dub the file into.
+msgid "T&arget language:"
+msgstr "&Kohdekieli:"
+
+#. Translators: button that sends the file or link to ElevenLabs to be dubbed.
+msgid "&Dub"
+msgstr "&Jälkiäänitä"
+
+#. Translators: button that saves the subtitles of a dub.
+msgid "Save s&ubtitles..."
+msgstr "T&allenna tekstitys..."
+
+#. Translators: title of the dialog saving the subtitles of a dub.
+msgid "Save subtitles"
+msgstr "Tallenna tekstitys"
+
+#. Translators: shown and spoken while a finished dub is fetched from ElevenLabs.
+msgid "Downloading the result..."
+msgstr "Ladataan tulosta..."
+
+#. Translators: shown and spoken while ElevenLabs dubs the file.
+msgid "Dubbing..."
+msgstr "Jälkiäänitetään..."
+
+#. Translators: shown and spoken while ElevenLabs reads in the file before dubbing it.
+msgid "Preparing the file..."
+msgstr "Valmistellaan tiedostoa..."
+
+#. Translators: shown when ElevenLabs couldn't dub a file; its reason follows.
+msgid "ElevenLabs could not dub the file."
+msgstr "ElevenLabs ei voinut jälkiäänittää tiedostoa."

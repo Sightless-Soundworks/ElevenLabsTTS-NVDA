@@ -716,3 +716,43 @@ msgstr "Първо опишете звука."
 #. Translators: shown and spoken while ElevenLabs makes the sound effect.
 msgid "Generating the sound..."
 msgstr "Генериране на звука..."
+
+#. Translators: the tab in the ElevenLabs Tools dialog that dubs a recording into another language.
+msgid "Dubbing"
+msgstr "Дублаж"
+
+#. Translators: label of the box choosing the language spoken in the file to dub.
+msgid "S&ource language:"
+msgstr "&Изходен език:"
+
+#. Translators: label of the box choosing the language to dub the file into.
+msgid "T&arget language:"
+msgstr "&Целеви език:"
+
+#. Translators: button that sends the file or link to ElevenLabs to be dubbed.
+msgid "&Dub"
+msgstr "&Дублиране"
+
+#. Translators: button that saves the subtitles of a dub.
+msgid "Save s&ubtitles..."
+msgstr "Запазване на с&убтитрите..."
+
+#. Translators: title of the dialog saving the subtitles of a dub.
+msgid "Save subtitles"
+msgstr "Запазване на субтитрите"
+
+#. Translators: shown and spoken while a finished dub is fetched from ElevenLabs.
+msgid "Downloading the result..."
+msgstr "Изтегляне на резултата..."
+
+#. Translators: shown and spoken while ElevenLabs dubs the file.
+msgid "Dubbing..."
+msgstr "Дублиране..."
+
+#. Translators: shown and spoken while ElevenLabs reads in the file before dubbing it.
+msgid "Preparing the file..."
+msgstr "Подготовка на файла..."
+
+#. Translators: shown when ElevenLabs couldn't dub a file; its reason follows.
+msgid "ElevenLabs could not dub the file."
+msgstr "ElevenLabs не успя да дублира файла."

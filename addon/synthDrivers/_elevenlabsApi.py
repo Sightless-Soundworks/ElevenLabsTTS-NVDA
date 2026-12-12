@@ -243,3 +243,34 @@ def getJson(path, key, timeout=30):
 	except (URLError, OSError) as e:
 		raise ApiError(None, str(getattr(e, "reason", e)))
 	return _json(answer)
+
+
+def download(url, path, cancel, progress=None):
+	"""Saves the file at url, e.g. a signed link to a result, as path, without the API key,
+	which such a link doesn't need. Raises Cancelled and ApiError as postForm does, and
+	removes what was saved if it fails."""
+	try:
+		with urlrequest.urlopen(urlrequest.Request(url), timeout=TIMEOUT) as resp:
+			total = int(resp.headers.get("Content-Length") or 0)
+			received = 0
+			with open(path, "wb") as file:
+				while True:
+					if cancel.is_set():
+						raise Cancelled()
+					chunk = resp.read(CHUNK_SIZE)
+					if not chunk:
+						break
+					file.write(chunk)
+					received += len(chunk)
+					if progress is not None:
+						progress(received, total)
+	except BaseException as e:
+		try:
+			os.remove(path)
+		except OSError:
+			pass
+		if isinstance(e, HTTPError):
+			raise ApiError(e.code, "")
+		if isinstance(e, (URLError, OSError)):
+			raise ApiError(None, str(getattr(e, "reason", e)))
+		raise

@@ -714,3 +714,43 @@ msgstr "Najprej opišite zvok."
 #. Translators: shown and spoken while ElevenLabs makes the sound effect.
 msgid "Generating the sound..."
 msgstr "Ustvarjanje zvoka..."
+
+#. Translators: the tab in the ElevenLabs Tools dialog that dubs a recording into another language.
+msgid "Dubbing"
+msgstr "Sinhronizacija"
+
+#. Translators: label of the box choosing the language spoken in the file to dub.
+msgid "S&ource language:"
+msgstr "&Izvorni jezik:"
+
+#. Translators: label of the box choosing the language to dub the file into.
+msgid "T&arget language:"
+msgstr "&Ciljni jezik:"
+
+#. Translators: button that sends the file or link to ElevenLabs to be dubbed.
+msgid "&Dub"
+msgstr "Sin&hroniziraj"
+
+#. Translators: button that saves the subtitles of a dub.
+msgid "Save s&ubtitles..."
+msgstr "&Shrani podnapise..."
+
+#. Translators: title of the dialog saving the subtitles of a dub.
+msgid "Save subtitles"
+msgstr "Shrani podnapise"
+
+#. Translators: shown and spoken while a finished dub is fetched from ElevenLabs.
+msgid "Downloading the result..."
+msgstr "Prenašanje rezultata..."
+
+#. Translators: shown and spoken while ElevenLabs dubs the file.
+msgid "Dubbing..."
+msgstr "Sinhroniziranje..."
+
+#. Translators: shown and spoken while ElevenLabs reads in the file before dubbing it.
+msgid "Preparing the file..."
+msgstr "Pripravljanje datoteke..."
+
+#. Translators: shown when ElevenLabs couldn't dub a file; its reason follows.
+msgid "ElevenLabs could not dub the file."
+msgstr "ElevenLabs datoteke ni mogel sinhronizirati."

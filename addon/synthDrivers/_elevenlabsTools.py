@@ -17,6 +17,7 @@ import threading
 import api
 import config
 import gui
+import languageHandler
 import ui
 import wx
 from gui import guiHelper
@@ -118,6 +119,9 @@ AUDIO_EXTENSIONS = {"audio/mpeg": "mp3", "audio/mp3": "mp3", "audio/wav": "wav",
 TEXT_PART_CHARS = 3000
 TEXT_CONTEXT_CHARS = 1000
 
+# Seconds between asking ElevenLabs how a dub is going.
+DUBBING_POLL_SECONDS = 5
+
 # The open dialog, so a second one isn't opened.
 _dialog = None
 
@@ -151,6 +155,11 @@ def showError(parent, message):
 		).ShowModal()
 	else:
 		gui.messageBox(message, TITLE, wx.OK | wx.ICON_ERROR, parent)
+
+
+class _ToolFailed(Exception):
+	"""A job that ElevenLabs couldn't do, though the request went through; str(error) is
+	the message for the user."""
 
 
 def _errorMessage(error):
@@ -839,6 +848,10 @@ class _ToolTab(wx.Panel):
 			log.warning(f"ElevenLabs: {type(self).__name__} failed. {e}")
 			wx.CallAfter(self._onFailed, cancel, _errorMessage(e))
 			return
+		except _ToolFailed as e:
+			log.warning(f"ElevenLabs: {type(self).__name__} failed. {e}")
+			wx.CallAfter(self._onFailed, cancel, str(e))
+			return
 		except Exception:
 			log.error(f"ElevenLabs: {type(self).__name__} failed", exc_info=True)
 			# Translators: shown when a tool's job fails unexpectedly.
@@ -1124,6 +1137,10 @@ class _AudioToolTab(_ToolTab):
 		handle, path = tempfile.mkstemp(prefix="elevenlabs-", suffix=f".{extension}")
 		with os.fdopen(handle, "wb") as file:
 			file.write(audio)
+		self._setAudio(path)
+
+	def _setAudio(self, path):
+		"""Makes the temporary file path the result, removed with the next one."""
 		self._audioPath = path
 		self.unsaved = True
 		self._enableAudio()
@@ -1135,6 +1152,13 @@ class _AudioToolTab(_ToolTab):
 			return
 		try:
 			_player.play(self._audioPath)
+			return
+		except OSError:
+			# MCI doesn't play every format, e.g. FLAC on some versions of Windows.
+			log.debugWarning("ElevenLabs: MCI could not play the audio", exc_info=True)
+		try:
+			# The default player, outside NVDA, which Play can't stop.
+			os.startfile(self._audioPath)
 		except OSError:
 			log.error("ElevenLabs: could not play the audio", exc_info=True)
 			# Translators: shown when a tool's audio can't be played.
@@ -1676,8 +1700,207 @@ class _SoundEffectsTab(_AudioToolTab):
 		return job, _("Generating the sound...")
 
 
+def _dubFailed(item):
+	"""A _ToolFailed for a dubbing project or language target that failed, with ElevenLabs' reason."""
+	reason = (item.get("error") or {}).get("error") or ""
+	# Translators: shown when ElevenLabs couldn't dub a file; its reason follows.
+	return _ToolFailed(" ".join((_("ElevenLabs could not dub the file."), reason)).strip())
+
+
+class _DubbingTab(_AudioToolTab):
+	"""Dubs the speech in an audio or video file, or a link to one, into another language.
+	ElevenLabs makes a dubbing project of it, which this follows until the dubbed audio
+	track and its subtitles can be fetched. The project stays on the account."""
+
+	# Translators: the tab in the ElevenLabs Tools dialog that dubs a recording into another language.
+	title = _("Dubbing")
+
+	def makeControls(self):
+		from synthDrivers.elevenlabs import LANGUAGES, _languageName
+
+		helper = self.helper
+		saved = _settings.get("dubbing") or {}
+		self._source = self._addFileBox(_("Audio or video &file, or a link to one:"))
+		languages = sorted(
+			((langId, _languageName(langId, name)) for langId, name in LANGUAGES.items() if langId != "auto"),
+			key=lambda item: item[1].lower(),
+		)
+		self._sourceIds = ["auto"] + [langId for langId, name in languages]
+		self._sourceList = helper.addLabeledControl(
+			# Translators: label of the box choosing the language spoken in the file to dub.
+			_("S&ource language:"),
+			wx.Choice,
+			choices=[_languageName("auto", LANGUAGES["auto"])] + [name for langId, name in languages],
+		)
+		source = saved.get("source")
+		self._sourceList.SetSelection(self._sourceIds.index(source) if source in self._sourceIds else 0)
+		self._targetIds = [langId for langId, name in languages]
+		self._targetList = helper.addLabeledControl(
+			# Translators: label of the box choosing the language to dub the file into.
+			_("T&arget language:"),
+			wx.Choice,
+			choices=[name for langId, name in languages],
+		)
+		# NVDA's own language, until another is chosen.
+		target = saved.get("target") or languageHandler.getLanguage().split("_")[0]
+		self._targetList.SetSelection(self._targetIds.index(target) if target in self._targetIds else 0)
+		# The language of the last dub, for the name it's saved under.
+		self._target = self._targetIds[self._targetList.GetSelection()]
+		# Translators: button that sends the file or link to ElevenLabs to be dubbed.
+		self._addJobControls(_("&Dub"))
+		self._addAudioResult()
+		buttons = self.helper.addItem(guiHelper.ButtonHelper(wx.HORIZONTAL))
+		# Translators: button that saves the subtitles of a dub.
+		self._subtitlesButton = buttons.addButton(self, label=_("Save s&ubtitles..."))
+		self._subtitlesButton.Bind(wx.EVT_BUTTON, self._onSaveSubtitles)
+		self._subtitlesPath = None
+		self._subtitlesButton.Disable()
+
+	def defaultName(self):
+		# Named after the file and the language, without overwriting the file.
+		source = self._source.GetValue().strip()
+		name = os.path.splitext(os.path.basename(source))[0] if os.path.isfile(source) else "ElevenLabs"
+		return f"{name} - {self._target}"
+
+	def _prepare(self):
+		source = self._source.GetValue().strip()
+		isLink = re.match(r"https?://", source, re.IGNORECASE) is not None
+		if not source or not (isLink or os.path.isfile(source)):
+			showError(self, _("Choose an audio or video file, or enter a link to one."))
+			self._source.SetFocus()
+			return None
+		options = {
+			"source": self._sourceIds[self._sourceList.GetSelection()],
+			"target": self._targetIds[self._targetList.GetSelection()],
+		}
+		with _settings.editing() as settings:
+			settings["dubbing"] = options
+		self._target = options["target"]
+		# The first language target comes with the project.
+		fields = [("target_language", options["target"])]
+		if options["source"] != "auto":
+			fields.append(("source_language", options["source"]))
+		files = []
+		if isLink:
+			fields.append(("source_url", source))
+		else:
+			files.append(("file", source))
+
+		def job(key, cancel, report):
+			project = _api.postForm("/v1/dubbing/project", key, cancel, fields, files, self.uploadProgress(report))
+			projectId = project["project_id"]
+			log.info(f"ElevenLabs: dubbing project {projectId} created")
+			target = self._followDub(key, cancel, report, project)
+			outputs = target.get("outputs") or {}
+			if not outputs.get("lossless_audio"):
+				raise _dubFailed(target)
+			# Translators: shown and spoken while a finished dub is fetched from ElevenLabs.
+			report(0, _("Downloading the result..."))
+			audioPath = self._tempPath("flac")
+			_api.download(outputs["lossless_audio"], audioPath, cancel, lambda got, total: report(
+				got * 100 // total if total else 100
+			))
+			subtitlesPath = None
+			if outputs.get("subtitles"):
+				subtitlesPath = self._tempPath("vtt")
+				try:
+					_api.download(outputs["subtitles"], subtitlesPath, cancel)
+				except _api.ApiError as e:
+					# The dub is still worth having without them.
+					log.warning(f"ElevenLabs: could not fetch the dub's subtitles. {e}")
+					subtitlesPath = None
+			return audioPath, subtitlesPath
+
+		return job, (
+			_("Sending the link to ElevenLabs...") if isLink
+			else _("Sending the file to ElevenLabs...")
+		)
+
+	@staticmethod
+	def _tempPath(extension):
+		handle, path = tempfile.mkstemp(prefix="elevenlabs-", suffix=f".{extension}")
+		os.close(handle)
+		return path
+
+	@staticmethod
+	def _followDub(key, cancel, report, project):
+		"""Waits for the project's language target to finish, and returns it. Runs in the job's thread."""
+		projectId = project["project_id"]
+		said = None
+		while True:
+			if project.get("status") == "failed":
+				raise _dubFailed(project)
+			languageIds = project.get("language_ids") or []
+			# Listed once the project has read in the file; until then only the project is asked.
+			target = None
+			if languageIds:
+				target = _api.getJson(f"/v1/dubbing/project/{projectId}/language/{languageIds[0]}", key)
+				if target.get("status") == "failed":
+					raise _dubFailed(target)
+				# Stale means edited on the website since, which still leaves this output.
+				if target.get("status") in ("completed", "stale") and target.get("outputs"):
+					return target
+			if (target or project).get("status") == "processing":
+				# Translators: shown and spoken while ElevenLabs dubs the file.
+				message = _("Dubbing...")
+			else:
+				# Translators: shown and spoken while ElevenLabs reads in the file before dubbing it.
+				message = _("Preparing the file...")
+			# Several statuses read the same to the user, who hears each message once.
+			if message != said:
+				said = message
+				report(100, message)
+			if cancel.wait(DUBBING_POLL_SECONDS):
+				raise _api.Cancelled()
+			if target is None:
+				project = _api.getJson(f"/v1/dubbing/project/{projectId}", key)
+
+	def _onResult(self, result):
+		audioPath, subtitlesPath = result
+		self._removeAudio()
+		self._removeSubtitles()
+		self._subtitlesPath = subtitlesPath
+		self._subtitlesButton.Enable(subtitlesPath is not None)
+		self._setAudio(audioPath)
+
+	def _removeSubtitles(self):
+		if self._subtitlesPath is not None:
+			try:
+				os.remove(self._subtitlesPath)
+			except OSError:
+				log.debugWarning(f"ElevenLabs: could not remove {self._subtitlesPath}", exc_info=True)
+			self._subtitlesPath = None
+			self._subtitlesButton.Disable()
+
+	def _onSaveSubtitles(self, evt):
+		dialog = wx.FileDialog(
+			self,
+			# Translators: title of the dialog saving the subtitles of a dub.
+			_("Save subtitles"),
+			defaultFile=f"{self.defaultName()}.vtt",
+			wildcard="WebVTT (*.vtt)|*.vtt",
+			style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT,
+		)
+		try:
+			if dialog.ShowModal() != wx.ID_OK:
+				return
+			path = dialog.GetPath()
+		finally:
+			dialog.Destroy()
+		try:
+			shutil.copyfile(self._subtitlesPath, path)
+		except OSError:
+			self._saveFailed(path)
+			return
+		ui.message(_("Saved"))
+
+	def terminate(self):
+		super().terminate()
+		self._removeSubtitles()
+
+
 # The tools' tabs, in the order they're shown.
-TABS = (_SpeechToTextTab, _TextToAudioTab, _VoiceChangerTab, _VoiceIsolatorTab, _SoundEffectsTab)
+TABS = (_SpeechToTextTab, _TextToAudioTab, _VoiceChangerTab, _VoiceIsolatorTab, _SoundEffectsTab, _DubbingTab)
 
 
 class ToolsDialog(wx.Dialog):

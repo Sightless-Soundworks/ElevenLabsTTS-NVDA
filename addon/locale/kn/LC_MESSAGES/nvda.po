@@ -716,3 +716,43 @@ msgstr "ಮೊದಲು ಧ್ವನಿಯನ್ನು ವಿವರಿಸಿ."
 #. Translators: shown and spoken while ElevenLabs makes the sound effect.
 msgid "Generating the sound..."
 msgstr "ಧ್ವನಿಯನ್ನು ರಚಿಸಲಾಗುತ್ತಿದೆ..."
+
+#. Translators: the tab in the ElevenLabs Tools dialog that dubs a recording into another language.
+msgid "Dubbing"
+msgstr "ಡಬ್ಬಿಂಗ್"
+
+#. Translators: label of the box choosing the language spoken in the file to dub.
+msgid "S&ource language:"
+msgstr "ಮೂಲ &ಭಾಷೆ:"
+
+#. Translators: label of the box choosing the language to dub the file into.
+msgid "T&arget language:"
+msgstr "&ಗುರಿ ಭಾಷೆ:"
+
+#. Translators: button that sends the file or link to ElevenLabs to be dubbed.
+msgid "&Dub"
+msgstr "ಡಬ್ &ಮಾಡಿ"
+
+#. Translators: button that saves the subtitles of a dub.
+msgid "Save s&ubtitles..."
+msgstr "ಉಪಶೀರ್ಷಿಕೆಗಳನ್ನು &ಉಳಿಸಿ..."
+
+#. Translators: title of the dialog saving the subtitles of a dub.
+msgid "Save subtitles"
+msgstr "ಉಪಶೀರ್ಷಿಕೆಗಳನ್ನು ಉಳಿಸಿ"
+
+#. Translators: shown and spoken while a finished dub is fetched from ElevenLabs.
+msgid "Downloading the result..."
+msgstr "ಫಲಿತಾಂಶವನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ..."
+
+#. Translators: shown and spoken while ElevenLabs dubs the file.
+msgid "Dubbing..."
+msgstr "ಡಬ್ ಮಾಡಲಾಗುತ್ತಿದೆ..."
+
+#. Translators: shown and spoken while ElevenLabs reads in the file before dubbing it.
+msgid "Preparing the file..."
+msgstr "ಫೈಲ್ ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ..."
+
+#. Translators: shown when ElevenLabs couldn't dub a file; its reason follows.
+msgid "ElevenLabs could not dub the file."
+msgstr "ElevenLabs ಫೈಲ್ ಅನ್ನು ಡಬ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."

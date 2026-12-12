@@ -716,3 +716,43 @@ msgstr "အသံကို ဦးစွာ ဖော်ပြပါ။"
 #. Translators: shown and spoken while ElevenLabs makes the sound effect.
 msgid "Generating the sound..."
 msgstr "အသံကို ထုတ်လုပ်နေသည်..."
+
+#. Translators: the tab in the ElevenLabs Tools dialog that dubs a recording into another language.
+msgid "Dubbing"
+msgstr "အသံသွင်းခြင်း"
+
+#. Translators: label of the box choosing the language spoken in the file to dub.
+msgid "S&ource language:"
+msgstr "&မူရင်းဘာသာစကား:"
+
+#. Translators: label of the box choosing the language to dub the file into.
+msgid "T&arget language:"
+msgstr "&ပစ်မှတ်ဘာသာစကား:"
+
+#. Translators: button that sends the file or link to ElevenLabs to be dubbed.
+msgid "&Dub"
+msgstr "အသံ&သွင်းရန်"
+
+#. Translators: button that saves the subtitles of a dub.
+msgid "Save s&ubtitles..."
+msgstr "&စာတန်းထိုးများ သိမ်းရန်..."
+
+#. Translators: title of the dialog saving the subtitles of a dub.
+msgid "Save subtitles"
+msgstr "စာတန်းထိုးများ သိမ်းရန်"
+
+#. Translators: shown and spoken while a finished dub is fetched from ElevenLabs.
+msgid "Downloading the result..."
+msgstr "ရလဒ်ကို ဒေါင်းလုဒ်လုပ်နေသည်..."
+
+#. Translators: shown and spoken while ElevenLabs dubs the file.
+msgid "Dubbing..."
+msgstr "အသံသွင်းနေသည်..."
+
+#. Translators: shown and spoken while ElevenLabs reads in the file before dubbing it.
+msgid "Preparing the file..."
+msgstr "ဖိုင်ကို ပြင်ဆင်နေသည်..."
+
+#. Translators: shown when ElevenLabs couldn't dub a file; its reason follows.
+msgid "ElevenLabs could not dub the file."
+msgstr "ElevenLabs က ဖိုင်ကို အသံသွင်း၍ မရပါ။"

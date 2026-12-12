@@ -73,7 +73,7 @@ The cache is kept in memory and holds about six minutes of audio, dropping what 
 
 A tool sends what you give it to ElevenLabs when you press its button. A progress bar and a status line show how it's going, and NVDA tells you when it's done. "Stop" stops a job that is running. Once everything has been sent, ElevenLabs may still finish the job and count it towards your usage, though the add-on ignores the result. The tools count towards your usage as they do on the ElevenLabs website.
 
-Close the dialog with "Close" or Escape. If a job is running, or a result hasn't been saved, you're asked first.
+If Windows can't play a result inside NVDA, "Play" opens it in your default player instead. Close the dialog with "Close" or Escape. If a job is running, or a result hasn't been saved, you're asked first.
 
 The dialog has no keyboard command of its own, but you can give it one in NVDA's Input Gestures, under "ElevenLabs speech synthesizer".
 
@@ -115,6 +115,14 @@ The Voice isolator tab takes the speech out of an audio or video file, leaving o
 ### Sound effects
 
 The Sound effects tab makes a sound from a description, such as "rain on a tin roof" or "a door creaking open in an old house". Type the description and press "Generate". ElevenLabs works out how long the sound should be, unless you set a length of up to 30 seconds. "Loop seamlessly" makes a sound that can be repeated without a gap, such as background noise. "Play" plays the sound and "Save as..." saves it as a WAV file where your plan allows it.
+
+### Dubbing
+
+The Dubbing tab translates the speech in an audio or video file into another language, spoken in the original speakers' voices. Choose the file, or type a link to it, the language spoken in it, which can be detected by itself, and the language to dub it into, which starts out as NVDA's. Then press "Dub".
+
+ElevenLabs makes a dubbing project of the file, and the tab follows it, so you hear when the file is being prepared and when it is being dubbed. This can take several minutes for a long file. Once it's done, "Play" plays the dubbed audio, and "Save as..." saves it as a FLAC file, which loses no quality, as ElevenLabs doesn't offer dubs as WAV. "Save subtitles..." saves the translated lines as WebVTT subtitles, timed to the speech. ElevenLabs doesn't send a dubbed video, so to dub a video, put the audio and the subtitles together with the video in a video editor.
+
+The project stays on your ElevenLabs account, where you can edit the dub on the website. "Stop" only stops the add-on following it: ElevenLabs finishes the dub anyway. Dubbing uses a good many credits, by the length of the file.
 
 ## Updates
 
