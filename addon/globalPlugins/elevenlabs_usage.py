@@ -425,6 +425,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	@script(
 		# Translators: description of a command in Input Gestures.
 		description=_("Open the ElevenLabs Tools dialog"),
+		gesture="kb:NVDA+control+e",
 		category=CATEGORY,
 	)
 	def script_openTools(self, gesture):

@@ -1,3 +1,7 @@
+V3.0 (12/12/2026):
+A new dialog called ElevenLabs Tools has been added to the Tools menu in NVDA. It lets you use more of the ElevenLabs API: transcribe speech to text or subtitles, turn text into an audio file, change the voice in a recording, isolate the speech from background noise, create sound effects from a description, and dub a recording into another language.
+The synthesizer now asks for the best audio format first, up to 48 kHz, and tries the best format again when your plan changes.
+
 V2.3.1 (12/10/2026):
 You can now change to a random voice when using voice tags.
 

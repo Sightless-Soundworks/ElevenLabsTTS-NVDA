@@ -127,10 +127,13 @@ _CLAUSE_END = re.compile(r"(?<=[,;:])\s+")
 _WHITESPACE = re.compile(r"\s+")
 
 # Audio formats, best first, as (output_format, sample rate). The plan decides
-# which are allowed (PCM at 44.1 kHz needs Pro, the lower PCM rates Creator), so
-# on HTTP 403 the driver steps down the list. ulaw_8000 works on every plan.
+# which are allowed (PCM at 44.1 kHz needs Pro, 24 kHz and below Creator), so on
+# HTTP 403 the driver steps down the list and remembers what was refused.
+# ulaw_8000 works on every plan.
 OUTPUT_FORMATS = (
+	("pcm_48000", 48000),
 	("pcm_44100", 44100),
+	("pcm_32000", 32000),
 	("pcm_24000", 24000),
 	("pcm_22050", 22050),
 	("pcm_16000", 16000),
@@ -2642,20 +2645,41 @@ class SynthDriver(BaseSynthDriver):
 		"""Records the format that worked, so it isn't worked out again."""
 		self._loggedErrors.clear()
 		self._transientFailures = 0
-		if self._recordedFormat == self.outputFormat:
+		# An unknown plan keeps the one recorded before.
+		tier = self._tier or (self._recordedFormat[1] if self._recordedFormat else None)
+		recorded = (self.outputFormat, tier)
+		if self._recordedFormat == recorded:
 			# Nothing new, so the settings file isn't touched for every utterance.
 			return
 		with _settings.editingAccount(self._keyId) as settings:
 			settings["outputFormat"] = self.outputFormat
-		self._recordedFormat = self.outputFormat
+			# Every better format has been refused by now, in this session or before it.
+			settings["refusedFormats"] = [name for name, sampleRate in OUTPUT_FORMATS[:self._formatIndex]]
+			settings["outputFormatTier"] = tier
+		self._recordedFormat = recorded
+
+	def _checkOutputFormatTier(self):
+		"""Goes back to the best audio format if the plan has changed since the format was
+		worked out. Called only before anything is spoken, as the player is rebuilt."""
+		savedTier = _settings.getAccount(self._keyId, "outputFormatTier")
+		if self._formatIndex and self._tier and savedTier and savedTier != self._tier:
+			log.info(
+				f"ElevenLabs: the plan changed from {savedTier} to {self._tier}; "
+				"trying the best audio format again."
+			)
+			self._formatIndex = 0
+			self._closePlayer()
 
 	def _loadOutputFormat(self):
 		"""Restores the audio format worked out in an earlier session."""
 		savedFormat = _settings.getAccount(self._keyId, "outputFormat")
+		refused = set(_settings.getAccount(self._keyId, "refusedFormats") or ())
 		for index, (formatName, sampleRate) in enumerate(OUTPUT_FORMATS):
 			if formatName == savedFormat:
-				self._formatIndex = index
-				self._recordedFormat = savedFormat
+				# A better format that hasn't been refused, such as one added since, is tried first.
+				if {name for name, rate in OUTPUT_FORMATS[:index]} <= refused:
+					self._formatIndex = index
+					self._recordedFormat = (savedFormat, _settings.getAccount(self._keyId, "outputFormatTier"))
 				break
 		else:
 			if savedFormat:
@@ -2699,6 +2723,7 @@ class SynthDriver(BaseSynthDriver):
 			# Not fatal: the tier only sharpens the cache, it isn't needed to speak.
 			log.debugWarning(f"ElevenLabs: could not read the subscription: {e}")
 			self._tier = ""
+		self._checkOutputFormatTier()
 		self._loadModels(key)
 		self._loadRefusedFields()
 		self._loadModelCheck()

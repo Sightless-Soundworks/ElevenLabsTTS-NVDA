@@ -69,13 +69,11 @@ The cache is kept in memory and holds about six minutes of audio, dropping what 
 
 ## ElevenLabs Tools
 
-"ElevenLabs Tools..." in NVDA's Tools menu opens a dialog with more of what ElevenLabs can do, each tool on its own tab. Switch tabs with control+tab. The tools work whether or not you're using the synth, with the API key chosen in the ElevenLabs TTS category of NVDA's settings. If the key's permissions are restricted, it needs each tool you use as well.
+"ElevenLabs Tools..." in NVDA's Tools menu, or NVDA+control+e, opens a dialog with more of what ElevenLabs can do, each tool on its own tab. Switch tabs with control+tab. The tools work whether or not you're using the synth, with the API key chosen in the ElevenLabs TTS category of NVDA's settings. If the key's permissions are restricted, it needs each tool you use as well.
 
 A tool sends what you give it to ElevenLabs when you press its button. A progress bar and a status line show how it's going, and NVDA tells you when it's done. "Stop" stops a job that is running. Once everything has been sent, ElevenLabs may still finish the job and count it towards your usage, though the add-on ignores the result. The tools count towards your usage as they do on the ElevenLabs website.
 
 If Windows can't play a result inside NVDA, "Play" opens it in your default player instead. Close the dialog with "Close" or Escape. If a job is running, or a result hasn't been saved, you're asked first.
-
-The dialog has no keyboard command of its own, but you can give it one in NVDA's Input Gestures, under "ElevenLabs speech synthesizer".
 
 ### Speech to text
 
@@ -87,13 +85,13 @@ Once the transcript is ready, NVDA moves to it, so you can read it with the arro
 
 The Text to audio tab reads a text with one of your ElevenLabs voices and keeps it as an audio file, for example to listen to an article on your phone, or to use the voice in a video. Type or paste the text, or press "Open text file..." to fetch it from a file. Choose the voice and model, which start out as those in NVDA's voice settings, and press "Create audio". The number of characters is shown below the text, as that's what the credits are counted by.
 
-Voice tags work as they do in the synthesizer, so [voice="name"] switches voice in the middle of the text, [voice=random] switches to a random voice from the voice list, and [voice=""] goes back to the voice you chose. Audio tags such as [whispers] work with the models that take them, Eleven v3 and v4. The voice's own settings on the ElevenLabs website are used, not those in NVDA's voice settings. A long text is sent in parts, and you hear which part is being read.
+Voice tags work as they do in the synthesizer, so [voice="name"] switches voice in the middle of the text, [voice=random] switches to a random voice from the voice list, and [voice=""] goes back to the voice you chose. Audio tags work with the models that take them, Eleven v3 and v4. The voice's own settings on the ElevenLabs website are used, not those in NVDA's voice settings. A long text is sent in parts, and you hear which part is being read.
 
 Once the audio is ready, press "Play" to listen to it, and again to stop, and "Save as..." to save it as a WAV file. WAV is used where your plan allows it, in the best quality it allows, otherwise MP3. The add-on remembers which works for each API key, and tries the best again if your plan changes.
 
 ### Voice changer
 
-The Voice changer tab makes the speech in a recording sound like one of your ElevenLabs voices, while keeping how it was said: the timing, the emotion and the intonation. Choose the audio file, the voice and the model, which starts out as Voice Changer v2, or the multilingual one if your account doesn't have v2, and press "Change voice". "Remove background noise" cleans up the recording first. As with Text to audio, "Play" plays the result and "Save as..." saves it as a WAV file where your plan allows it, named after the recording.
+The Voice changer tab makes the speech in a recording sound like one of your ElevenLabs voices, while keeping how it was said: the timing, the emotion and the intonation. Choose the audio file, the voice and the model, which starts out as Voice Changer v2, or v1 multilingual if your account doesn't have v2, and press "Change voice". "Remove background noise" cleans up the recording first. As with Text to audio, "Play" plays the result and "Save as..." saves it as a WAV file where your plan allows it, named after the recording.
 
 ElevenLabs takes 5 minutes at a time, so a longer WAV or MP3 file is cut into parts that are changed one by one and joined again. A WAV file is cut at the quietest moment near each cut, and an MP3 file just before 5 minutes, which can fall in the middle of a word. Other formats are sent whole.
 
@@ -138,4 +136,4 @@ Press NVDA+shift+v to reload the list of voices and models your ElevenLabs accou
 
 Press NVDA+shift+t to switch between the synthesizer for navigation and ElevenLabs for all speech. Switching back on uses the synthesizer you last chose in the settings.
 
-Opening the ElevenLabs Tools dialog has no command by default; you can assign one in Input Gestures.
+Press NVDA+control+e to open the ElevenLabs Tools dialog.
