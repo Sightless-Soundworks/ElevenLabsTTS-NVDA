@@ -97,9 +97,21 @@ SOUND_EFFECT_MODELS = (
 )
 # The longest sound effect ElevenLabs makes, in seconds.
 SOUND_EFFECT_MAX_SECONDS = 30
-# Audio is asked for as MP3, which every plan gets and every player plays.
-AUDIO_FORMAT = "mp3_44100_128"
-# Extensions for the audio types ElevenLabs answers with; others are taken to be MP3.
+# Audio formats asked for, best first: WAV where the plan allows it, else MP3, which
+# every plan gets at 128 kbps. The plan decides, not always by rate, so when the format
+# is refused the next one is tried, and the one that works is remembered.
+AUDIO_FORMATS = (
+	"wav_48000",
+	"wav_44100",
+	"wav_32000",
+	"wav_24000",
+	"wav_22050",
+	"wav_16000",
+	"mp3_44100_192",
+	"mp3_44100_128",
+)
+# Extensions for the audio types an endpoint without output_format answers with;
+# others are taken to be MP3.
 AUDIO_EXTENSIONS = {"audio/mpeg": "mp3", "audio/mp3": "mp3", "audio/wav": "wav", "audio/x-wav": "wav"}
 # Text to audio: the most characters sent at once, fewer if the model takes fewer,
 # and how much of the text around them is sent along so the reading flows on.
@@ -252,6 +264,8 @@ class _Account:
 		self._started = False
 		self.voices = None
 		self.models = None
+		# The plan, which decides the audio formats; None if unknown.
+		self.tier = None
 		# Why they couldn't be read, for the user.
 		self.error = None
 
@@ -271,7 +285,7 @@ class _Account:
 	def _load(self):
 		from synthDrivers.elevenlabs import _alphabetical
 
-		voices = models = error = None
+		voices = models = error = tier = None
 		key = _settings.getApiKey()
 		if not key:
 			error = _("Add an API key in the ElevenLabs TTS category of NVDA's settings first.")
@@ -290,6 +304,11 @@ class _Account:
 				# As in the voice settings: ElevenLabs' own first, each in alphabetical order.
 				voices.sort(key=lambda voice: (not voice["builtIn"], _alphabetical(voice["name"])))
 				models = [model for model in models if isinstance(model, dict) and model.get("model_id")]
+				try:
+					tier = str(_api.getJson("/v1/user/subscription", key).get("tier") or "") or None
+				except Exception as e:
+					# Not needed for the tools; without it, the remembered format is trusted.
+					log.debugWarning(f"ElevenLabs: could not read the subscription. {e}")
 			except Exception as e:
 				log.warning(f"ElevenLabs: could not read the voices and models. {e}")
 				# Translators: shown when a tool can't read the account's voices; the reason follows.
@@ -297,7 +316,7 @@ class _Account:
 					_errorMessage(e) if isinstance(e, _api.ApiError) else str(e)
 				)
 		with self._lock:
-			self.voices, self.models, self.error = voices, models, error
+			self.voices, self.models, self.error, self.tier = voices, models, error, tier
 			callbacks = self._callbacks
 			self._callbacks = []
 		for callback in callbacks:
@@ -539,6 +558,90 @@ def _splitRecording(path, folder):
 		log.debug(f"ElevenLabs: {path} is sent whole, as its format can't be cut")
 		return []
 	return parts
+
+
+def _audioFormats(account):
+	"""AUDIO_FORMATS from the one that last worked with the API key in use, unless the
+	plan has changed since or a better format in the list hasn't been refused yet."""
+	keyId = _settings.activeKeyId()
+	saved = (_settings.getAccount(keyId, "toolsAudioFormat") if keyId else None) or {}
+	if saved.get("format") in AUDIO_FORMATS and account.tier in (None, saved.get("tier")):
+		index = AUDIO_FORMATS.index(saved["format"])
+		if set(AUDIO_FORMATS[:index]) <= set(saved.get("refused") or ()):
+			return AUDIO_FORMATS[index:]
+	return AUDIO_FORMATS
+
+
+def _requestAudio(account, request):
+	"""Calls request(outputFormat), which returns the audio, with the best format the plan
+	allows, and returns (audio, outputFormat). Runs in a job's thread."""
+	from synthDrivers.elevenlabs import _isOutputFormatRejection
+
+	formats = _audioFormats(account)
+	for index, outputFormat in enumerate(formats):
+		try:
+			audio = request(outputFormat)
+		except _api.ApiError as e:
+			# 403 if the plan doesn't allow it, 400 or 422 if the endpoint doesn't take it.
+			if e.status in (400, 403, 422) and _isOutputFormatRejection(e.detail or "") and index + 1 < len(formats):
+				log.debug(f"ElevenLabs: {outputFormat} was refused; trying {formats[index + 1]} instead.")
+				continue
+			raise
+		keyId = _settings.activeKeyId()
+		# Every better format has been refused by now, in this job or before it.
+		refused = list(AUDIO_FORMATS[:AUDIO_FORMATS.index(outputFormat)])
+		remembered = {"format": outputFormat, "tier": account.tier, "refused": refused}
+		if keyId and _settings.getAccount(keyId, "toolsAudioFormat") != remembered:
+			with _settings.editingAccount(keyId) as settings:
+				settings["toolsAudioFormat"] = remembered
+		return audio, outputFormat
+
+
+def _wavParts(data):
+	"""(fmt chunk, samples) of a WAV file. The data chunk's size is only trusted if it
+	fits, as audio made while it was streamed may not know it."""
+	if data[:4] != b"RIFF" or data[8:12] != b"WAVE":
+		raise ValueError("ElevenLabs sent audio that is not a WAV file")
+	fmt = None
+	position = 12
+	while position + 8 <= len(data):
+		chunkId = data[position:position + 4]
+		size = struct.unpack("<I", data[position + 4:position + 8])[0]
+		start = position + 8
+		if chunkId == b"data":
+			end = start + size if 0 < size <= len(data) - start else len(data)
+			if fmt is None:
+				break
+			return fmt, data[start:end]
+		if chunkId == b"fmt ":
+			fmt = data[start:start + size]
+		position = start + size + (size & 1)
+	raise ValueError("ElevenLabs sent a WAV file without audio")
+
+
+def _joinWav(files):
+	"""WAV files in the same format as one WAV file, with its sizes right."""
+	fmt = None
+	samples = []
+	for data in files:
+		partFmt, partSamples = _wavParts(data)
+		fmt = fmt or partFmt
+		samples.append(partSamples)
+	pcm = b"".join(samples)
+	return b"".join((
+		b"RIFF", struct.pack("<I", 4 + 8 + len(fmt) + 8 + len(pcm)), b"WAVE",
+		b"fmt ", struct.pack("<I", len(fmt)), fmt,
+		b"data", struct.pack("<I", len(pcm)), pcm,
+	))
+
+
+def _audioResult(parts, outputFormat):
+	"""(audio, file extension) of the audio parts got in outputFormat, joined. MP3 parts
+	can simply follow each other; WAV parts get one header."""
+	extension = outputFormat.split("_")[0]
+	if extension == "wav":
+		return _joinWav(parts), extension
+	return b"".join(parts), extension
 
 
 def _speakerNumber(speakerId):
@@ -987,7 +1090,7 @@ class _SpeechToTextTab(_ToolTab):
 
 class _AudioToolTab(_ToolTab):
 	"""A tool whose job returns audio, which can be played and saved. _onResult takes
-	(audio, Content-Type)."""
+	(audio, file extension)."""
 
 	def _addAudioResult(self):
 		buttons = self.helper.addItem(guiHelper.ButtonHelper(wx.HORIZONTAL))
@@ -1016,8 +1119,7 @@ class _AudioToolTab(_ToolTab):
 		self._audioPath = None
 
 	def _onResult(self, result):
-		audio, contentType = result
-		extension = AUDIO_EXTENSIONS.get(contentType.split(";")[0].strip().lower(), "mp3")
+		audio, extension = result
 		self._removeAudio()
 		handle, path = tempfile.mkstemp(prefix="elevenlabs-", suffix=f".{extension}")
 		with os.fdopen(handle, "wb") as file:
@@ -1242,8 +1344,9 @@ class _TextToAudioTab(_AudioToolTab):
 		total = sum(len(part) for voice, part, before, after in requests)
 
 		def job(key, cancel, report):
-			audio = bytearray()
-			contentType = ""
+			parts = []
+			# Settled by the first part, so every part is in the same format.
+			outputFormat = None
 			done = 0
 			for number, (requestVoice, part, before, after) in enumerate(requests, 1):
 				if len(requests) > 1:
@@ -1257,12 +1360,18 @@ class _TextToAudioTab(_AudioToolTab):
 					payload["previous_text"] = before
 				if after:
 					payload["next_text"] = after
-				data, contentType = _api.postJsonForAudio(
-					f"/v1/text-to-speech/{requestVoice}?output_format={AUDIO_FORMAT}", key, cancel, payload
-				)
-				audio += data
+				path = f"/v1/text-to-speech/{requestVoice}"
+
+				def request(outputFormat):
+					return _api.postJsonForAudio(f"{path}?output_format={outputFormat}", key, cancel, payload)[0]
+
+				if outputFormat is None:
+					data, outputFormat = _requestAudio(self.account, request)
+				else:
+					data = request(outputFormat)
+				parts.append(data)
 				done += len(part)
-			return bytes(audio), contentType
+			return _audioResult(parts, outputFormat)
 
 		# Translators: shown and spoken while ElevenLabs reads the text into audio.
 		return job, _("Creating audio...")
@@ -1291,40 +1400,48 @@ class _FileAudioTab(_AudioToolTab):
 			showError(self, _("Choose a file first."))
 			self._source.SetFocus()
 			return None
-		request = self._request()
-		if request is None:
+		requested = self._request()
+		if requested is None:
 			return None
-		path, fields = request
+		path, fields = requested
 
-		if self.choosesFormat:
-			path = f"{path}?output_format={AUDIO_FORMAT}"
-
-		def send(key, cancel, file, progress):
-			return _api.postFormForAudio(path, key, cancel, fields, [(self.fileField, file)], progress)
+		def send(key, cancel, file, progress, outputFormat=None):
+			query = f"?output_format={outputFormat}" if outputFormat else ""
+			return _api.postFormForAudio(path + query, key, cancel, fields, [(self.fileField, file)], progress)
 
 		def job(key, cancel, report):
-			if not self.splitsLongFiles:
-				return send(key, cancel, source, self.uploadProgress(report))
-			folder = tempfile.mkdtemp(prefix="elevenlabs-")
+			if not self.choosesFormat:
+				audio, contentType = send(key, cancel, source, self.uploadProgress(report))
+				return audio, AUDIO_EXTENSIONS.get(contentType.split(";")[0].strip().lower(), "mp3")
+			folder = tempfile.mkdtemp(prefix="elevenlabs-") if self.splitsLongFiles else None
 			try:
-				parts = _splitRecording(source, folder)
-				if not parts:
-					return send(key, cancel, source, self.uploadProgress(report))
-				audio = bytearray()
-				contentType = ""
+				parts = (_splitRecording(source, folder) if folder else []) or [source]
+				# The format that works is found with the first part and kept for the rest.
+				outputFormat = None
+				audio = []
 				for number, part in enumerate(parts, 1):
-					done = (number - 1) * 100
-					report(done // len(parts), _("Part {part} of {parts}...").format(part=number, parts=len(parts)))
+					if len(parts) == 1:
+						progress = self.uploadProgress(report)
+					else:
+						done = (number - 1) * 100
+						report(done // len(parts), _("Part {part} of {parts}...").format(part=number, parts=len(parts)))
 
-					def progress(sent, total, done=done):
-						# Only the percent, as the part is spoken already.
-						report((done + (sent * 100 // total if total else 100)) // len(parts))
+						def progress(sent, total, done=done):
+							# Only the percent, as the part is spoken already.
+							report((done + (sent * 100 // total if total else 100)) // len(parts))
 
-					data, contentType = send(key, cancel, part, progress)
-					audio += data
-				return bytes(audio), contentType
+					def request(outputFormat, part=part, progress=progress):
+						return send(key, cancel, part, progress, outputFormat)[0]
+
+					if outputFormat is None:
+						data, outputFormat = _requestAudio(self.account, request)
+					else:
+						data = request(outputFormat)
+					audio.append(data)
+				return _audioResult(audio, outputFormat)
 			finally:
-				shutil.rmtree(folder, ignore_errors=True)
+				if folder:
+					shutil.rmtree(folder, ignore_errors=True)
 
 		return job, _("Sending the file to ElevenLabs...")
 
@@ -1547,9 +1664,13 @@ class _SoundEffectsTab(_AudioToolTab):
 			payload["loop"] = True
 
 		def job(key, cancel, report):
-			return _api.postJsonForAudio(
-				f"/v1/sound-generation?output_format={AUDIO_FORMAT}", key, cancel, payload
-			)
+			def request(outputFormat):
+				return _api.postJsonForAudio(
+					f"/v1/sound-generation?output_format={outputFormat}", key, cancel, payload
+				)[0]
+
+			audio, outputFormat = _requestAudio(self.account, request)
+			return _audioResult([audio], outputFormat)
 
 		# Translators: shown and spoken while ElevenLabs makes the sound effect.
 		return job, _("Generating the sound...")

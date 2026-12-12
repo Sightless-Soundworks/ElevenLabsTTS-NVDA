@@ -89,11 +89,11 @@ The Text to audio tab reads a text with one of your ElevenLabs voices and keeps 
 
 Voice tags work as they do in the synthesizer, so [voice="name"] switches voice in the middle of the text, [voice=random] switches to a random voice from the voice list, and [voice=""] goes back to the voice you chose. Audio tags such as [whispers] work with the models that take them, Eleven v3 and v4. The voice's own settings on the ElevenLabs website are used, not those in NVDA's voice settings. A long text is sent in parts, and you hear which part is being read.
 
-Once the audio is ready, press "Play" to listen to it, and again to stop, and "Save as..." to save it as an MP3 file.
+Once the audio is ready, press "Play" to listen to it, and again to stop, and "Save as..." to save it as a WAV file. WAV is used where your plan allows it, in the best quality it allows, otherwise MP3. The add-on remembers which works for each API key, and tries the best again if your plan changes.
 
 ### Voice changer
 
-The Voice changer tab makes the speech in a recording sound like one of your ElevenLabs voices, while keeping how it was said: the timing, the emotion and the intonation. Choose the audio file, the voice and the model, which starts out as Voice Changer v2, or the multilingual one if your account doesn't have v2, and press "Change voice". "Remove background noise" cleans up the recording first. As with Text to audio, "Play" plays the result and "Save as..." saves it as an MP3 file, named after the recording.
+The Voice changer tab makes the speech in a recording sound like one of your ElevenLabs voices, while keeping how it was said: the timing, the emotion and the intonation. Choose the audio file, the voice and the model, which starts out as Voice Changer v2, or the multilingual one if your account doesn't have v2, and press "Change voice". "Remove background noise" cleans up the recording first. As with Text to audio, "Play" plays the result and "Save as..." saves it as a WAV file where your plan allows it, named after the recording.
 
 ElevenLabs takes 5 minutes at a time, so a longer WAV or MP3 file is cut into parts that are changed one by one and joined again. A WAV file is cut at the quietest moment near each cut, and an MP3 file just before 5 minutes, which can fall in the middle of a word. Other formats are sent whole.
 
@@ -110,11 +110,11 @@ The accent, melody and cadence settings are for speech only, and the pitch shift
 
 ### Voice isolator
 
-The Voice isolator tab takes the speech out of an audio or video file, leaving out background noise, music and other sounds, for example to clean up a recording made outdoors. Choose the file and press "Isolate voice". "Play" plays the result and "Save as..." saves it, named after the file.
+The Voice isolator tab takes the speech out of an audio or video file, leaving out background noise, music and other sounds, for example to clean up a recording made outdoors. Choose the file and press "Isolate voice". "Play" plays the result and "Save as..." saves it, named after the file, in the format ElevenLabs sends it in, as the voice isolator can't be asked for WAV.
 
 ### Sound effects
 
-The Sound effects tab makes a sound from a description, such as "rain on a tin roof" or "a door creaking open in an old house". Type the description and press "Generate". ElevenLabs works out how long the sound should be, unless you set a length of up to 30 seconds. "Loop seamlessly" makes a sound that can be repeated without a gap, such as background noise. "Play" plays the sound and "Save as..." saves it as an MP3 file.
+The Sound effects tab makes a sound from a description, such as "rain on a tin roof" or "a door creaking open in an old house". Type the description and press "Generate". ElevenLabs works out how long the sound should be, unless you set a length of up to 30 seconds. "Loop seamlessly" makes a sound that can be repeated without a gap, such as background noise. "Play" plays the sound and "Save as..." saves it as a WAV file where your plan allows it.
 
 ## Updates
 
