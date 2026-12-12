@@ -542,7 +542,7 @@ msgstr "&Criar áudio"
 
 #. Translators: button that plays a tool's audio, or stops it while it plays.
 msgid "Pla&y"
-msgstr "Re&produzir"
+msgstr "Reprod&uzir"
 
 #. Translators: shown while a tool reads the account's voices.
 msgid "Loading voices..."
@@ -587,3 +587,91 @@ msgstr "Salvar áudio"
 #. Translators: shown when a tool's audio can't be played.
 msgid "The audio could not be played. See the NVDA log for details."
 msgstr "Não foi possível reproduzir o áudio. Consulte o log do NVDA para mais detalhes."
+
+#. Translators: the tab in the ElevenLabs Tools dialog that changes the voice in a recording.
+msgid "Voice changer"
+msgstr "Trocador de voz"
+
+#. Translators: label of the box for the audio file a tool sends to ElevenLabs.
+msgid "Audio &file:"
+msgstr "Ar&quivo de áudio:"
+
+#. Translators: checkbox that removes background noise from the recording before its voice is changed.
+msgid "&Remove background noise"
+msgstr "Remover &ruído de fundo"
+
+#. Translators: button that sends the recording to ElevenLabs to change its voice.
+msgid "C&hange voice"
+msgstr "Tr&ocar voz"
+
+#. Translators: shown when a tool's button is pressed without a file to send.
+msgid "Choose a file first."
+msgstr "Escolha um arquivo primeiro."
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "American"
+msgstr "Americano"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "British"
+msgstr "Britânico"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "Australian"
+msgstr "Australiano"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "Canadian"
+msgstr "Canadense"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "Indian"
+msgstr "Indiano"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "Nigerian"
+msgstr "Nigeriano"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "Scottish"
+msgstr "Escocês"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "South African"
+msgstr "Sul-africano"
+
+#. Translators: label of the list of whether Voice Changer v2 changes speech or singing.
+msgid "Mo&de:"
+msgstr "Mo&do:"
+
+#. Translators: the Voice Changer v2 mode for speech.
+msgid "Speech"
+msgstr "Fala"
+
+#. Translators: the Voice Changer v2 mode for singing, which keeps the key.
+msgid "Singing"
+msgstr "Canto"
+
+#. Translators: label of how many semitones Voice Changer v2 moves singing up or down.
+msgid "Pi&tch shift in semitones:"
+msgstr "&Transposição em semitons:"
+
+#. Translators: label of the list of accents Voice Changer v2 can give the voice.
+msgid "&Accent:"
+msgstr "Sotaqu&e:"
+
+#. Translators: the accent choice that keeps the chosen voice's own accent.
+msgid "The voice's own"
+msgstr "O da própria voz"
+
+#. Translators: label of how much of the accent Voice Changer v2 uses, from 0 to 100.
+msgid "Accent stre&ngth in percent:"
+msgstr "&Intensidade do sotaque em porcentagem:"
+
+#. Translators: label of how much of the voice's intonation Voice Changer v2 uses, from 0 to 100.
+msgid "Mel&ody strength in percent:"
+msgstr "I&ntensidade da melodia em porcentagem:"
+
+#. Translators: label of how much of the voice's speaking rate and pauses Voice Changer v2 uses, from 0 to 100.
+msgid "&Cadence strength in percent:"
+msgstr "Intensidade da &cadência em porcentagem:"

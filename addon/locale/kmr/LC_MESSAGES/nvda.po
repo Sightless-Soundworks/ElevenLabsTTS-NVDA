@@ -587,3 +587,91 @@ msgstr "Dengê tomar bike"
 #. Translators: shown when a tool's audio can't be played.
 msgid "The audio could not be played. See the NVDA log for details."
 msgstr "Deng nehat lêxistin. Ji bo hûrguliyan li tomara NVDA binêre."
+
+#. Translators: the tab in the ElevenLabs Tools dialog that changes the voice in a recording.
+msgid "Voice changer"
+msgstr "Guherkerê dengê"
+
+#. Translators: label of the box for the audio file a tool sends to ElevenLabs.
+msgid "Audio &file:"
+msgstr "&Pela dengê:"
+
+#. Translators: checkbox that removes background noise from the recording before its voice is changed.
+msgid "&Remove background noise"
+msgstr "De&ngê paşxaneyê rake"
+
+#. Translators: button that sends the recording to ElevenLabs to change its voice.
+msgid "C&hange voice"
+msgstr "D&engê biguherîne"
+
+#. Translators: shown when a tool's button is pressed without a file to send.
+msgid "Choose a file first."
+msgstr "Pêşî pelekî hilbijêre."
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "American"
+msgstr "Amerîkî"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "British"
+msgstr "Brîtanî"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "Australian"
+msgstr "Awistralyayî"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "Canadian"
+msgstr "Kanadayî"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "Indian"
+msgstr "Hindî"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "Nigerian"
+msgstr "Nîjeryayî"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "Scottish"
+msgstr "Skotlandî"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "South African"
+msgstr "Afrîkaya Başûr"
+
+#. Translators: label of the list of whether Voice Changer v2 changes speech or singing.
+msgid "Mo&de:"
+msgstr "M&od:"
+
+#. Translators: the Voice Changer v2 mode for speech.
+msgid "Speech"
+msgstr "Axaftin"
+
+#. Translators: the Voice Changer v2 mode for singing, which keeps the key.
+msgid "Singing"
+msgstr "Stran"
+
+#. Translators: label of how many semitones Voice Changer v2 moves singing up or down.
+msgid "Pi&tch shift in semitones:"
+msgstr "&Guherîna pîçê bi nîvtonan:"
+
+#. Translators: label of the list of accents Voice Changer v2 can give the voice.
+msgid "&Accent:"
+msgstr "&Aksan:"
+
+#. Translators: the accent choice that keeps the chosen voice's own accent.
+msgid "The voice's own"
+msgstr "Ya dengê bixwe"
+
+#. Translators: label of how much of the accent Voice Changer v2 uses, from 0 to 100.
+msgid "Accent stre&ngth in percent:"
+msgstr "&Hêza aksanê ji sedî:"
+
+#. Translators: label of how much of the voice's intonation Voice Changer v2 uses, from 0 to 100.
+msgid "Mel&ody strength in percent:"
+msgstr "Hê&za melodiyê ji sedî:"
+
+#. Translators: label of how much of the voice's speaking rate and pauses Voice Changer v2 uses, from 0 to 100.
+msgid "&Cadence strength in percent:"
+msgstr "Hêza &kadansê ji sedî:"

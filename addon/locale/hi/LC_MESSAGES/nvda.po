@@ -585,3 +585,91 @@ msgstr "ऑडियो सहेजें"
 #. Translators: shown when a tool's audio can't be played.
 msgid "The audio could not be played. See the NVDA log for details."
 msgstr "ऑडियो चलाया नहीं जा सका। विवरण के लिए NVDA लॉग देखें।"
+
+#. Translators: the tab in the ElevenLabs Tools dialog that changes the voice in a recording.
+msgid "Voice changer"
+msgstr "आवाज़ बदलें"
+
+#. Translators: label of the box for the audio file a tool sends to ElevenLabs.
+msgid "Audio &file:"
+msgstr "ऑडियो फ़ाइल (&F):"
+
+#. Translators: checkbox that removes background noise from the recording before its voice is changed.
+msgid "&Remove background noise"
+msgstr "पृष्ठभूमि शोर हटाएँ (&R)"
+
+#. Translators: button that sends the recording to ElevenLabs to change its voice.
+msgid "C&hange voice"
+msgstr "आवाज़ बदलें (&H)"
+
+#. Translators: shown when a tool's button is pressed without a file to send.
+msgid "Choose a file first."
+msgstr "पहले एक फ़ाइल चुनें।"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "American"
+msgstr "अमेरिकी"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "British"
+msgstr "ब्रिटिश"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "Australian"
+msgstr "ऑस्ट्रेलियाई"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "Canadian"
+msgstr "कनाडाई"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "Indian"
+msgstr "भारतीय"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "Nigerian"
+msgstr "नाइजीरियाई"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "Scottish"
+msgstr "स्कॉटिश"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "South African"
+msgstr "दक्षिण अफ़्रीकी"
+
+#. Translators: label of the list of whether Voice Changer v2 changes speech or singing.
+msgid "Mo&de:"
+msgstr "मोड (&D):"
+
+#. Translators: the Voice Changer v2 mode for speech.
+msgid "Speech"
+msgstr "वाणी"
+
+#. Translators: the Voice Changer v2 mode for singing, which keeps the key.
+msgid "Singing"
+msgstr "गायन"
+
+#. Translators: label of how many semitones Voice Changer v2 moves singing up or down.
+msgid "Pi&tch shift in semitones:"
+msgstr "सेमीटोन में पिच बदलाव (&T):"
+
+#. Translators: label of the list of accents Voice Changer v2 can give the voice.
+msgid "&Accent:"
+msgstr "उच्चारण (&A):"
+
+#. Translators: the accent choice that keeps the chosen voice's own accent.
+msgid "The voice's own"
+msgstr "आवाज़ का अपना"
+
+#. Translators: label of how much of the accent Voice Changer v2 uses, from 0 to 100.
+msgid "Accent stre&ngth in percent:"
+msgstr "उच्चारण की तीव्रता प्रतिशत में (&N):"
+
+#. Translators: label of how much of the voice's intonation Voice Changer v2 uses, from 0 to 100.
+msgid "Mel&ody strength in percent:"
+msgstr "धुन की तीव्रता प्रतिशत में (&O):"
+
+#. Translators: label of how much of the voice's speaking rate and pauses Voice Changer v2 uses, from 0 to 100.
+msgid "&Cadence strength in percent:"
+msgstr "लय की तीव्रता प्रतिशत में (&C):"

@@ -9,6 +9,7 @@ import os
 import random
 import re
 import shutil
+import struct
 import tempfile
 import textwrap
 import threading
@@ -57,6 +58,38 @@ SUBTITLE_LINE_CHARS = 42
 # A pause this long between words starts a new cue.
 SUBTITLE_PAUSE_SECONDS = 1.0
 
+# Voice changer models, if the account's list can't be read.
+VOICE_CHANGER_MODELS = (
+	("eleven_voice_changer_v2", "Voice Changer v2"),
+	("eleven_multilingual_sts_v2", "Voice Changer v1 Multilingual"),
+)
+# A recording longer than this is sent in parts, as ElevenLabs takes 5 minutes at once.
+# A part is at most VOICE_CHANGER_PART_SECONDS long, and a WAV part ends at the quietest
+# moment in its last VOICE_CHANGER_PART_SEARCH_SECONDS.
+VOICE_CHANGER_MAX_SECONDS = 300
+VOICE_CHANGER_PART_SECONDS = 290
+VOICE_CHANGER_PART_SEARCH_SECONDS = 20
+# The accents Voice Changer v2 can give a voice instead of its own.
+VOICE_CHANGER_ACCENTS = (
+	# Translators: an accent Voice Changer v2 can give a voice.
+	("american", _("American")),
+	# Translators: an accent Voice Changer v2 can give a voice.
+	("british", _("British")),
+	# Translators: an accent Voice Changer v2 can give a voice.
+	("australian", _("Australian")),
+	# Translators: an accent Voice Changer v2 can give a voice.
+	("canadian", _("Canadian")),
+	# Translators: an accent Voice Changer v2 can give a voice.
+	("indian", _("Indian")),
+	# Translators: an accent Voice Changer v2 can give a voice.
+	("nigerian", _("Nigerian")),
+	# Translators: an accent Voice Changer v2 can give a voice.
+	("scottish", _("Scottish")),
+	# Translators: an accent Voice Changer v2 can give a voice.
+	("south_african", _("South African")),
+)
+# Voice Changer v2 shifts singing by at most this many semitones either way.
+VOICE_CHANGER_MAX_SEMITONES = 24
 # Audio is asked for as MP3, which every plan gets and every player plays.
 AUDIO_FORMAT = "mp3_44100_128"
 # Extensions for the audio types ElevenLabs answers with; others are taken to be MP3.
@@ -303,6 +336,202 @@ class _Account:
 		"""A random shown voice other than current, or current if there is none."""
 		others = [voice["id"] for voice in self.shownVoices() if voice["id"] != current]
 		return random.choice(others) if others else current
+
+
+def _isVoiceChangerV2(modelId):
+	"""Whether modelId is Voice Changer v2 or later, which takes the mode, pitch, accent,
+	melody and cadence settings that v1 refuses."""
+	match = re.fullmatch(r"eleven_voice_changer_v(\d+)", modelId or "")
+	return bool(match) and int(match.group(1)) >= 2
+
+
+def _wavFormat(file):
+	"""(fmt chunk, offset of the samples, their length) of the open WAV file, or None if
+	it isn't PCM."""
+	header = file.read(12)
+	if header[:4] != b"RIFF" or header[8:12] != b"WAVE":
+		return None
+	fileSize = os.fstat(file.fileno()).st_size
+	fmt = None
+	while True:
+		chunk = file.read(8)
+		if len(chunk) < 8:
+			return None
+		chunkId, size = chunk[:4], struct.unpack("<I", chunk[4:])[0]
+		start = file.tell()
+		if chunkId == b"fmt ":
+			fmt = file.read(size)
+		elif chunkId == b"data":
+			if fmt is None or len(fmt) < 16:
+				return None
+			formatTag, channels, rate, byteRate, blockAlign, bits = struct.unpack("<HHIIHH", fmt[:16])
+			# 0xFFFE is WAVE_FORMAT_EXTENSIBLE, which carries PCM too.
+			if formatTag not in (1, 0xFFFE) or not blockAlign or not byteRate:
+				return None
+			# A size that doesn't fit was written before the length was known.
+			if not 0 < size <= fileSize - start:
+				size = fileSize - start
+			return fmt, start, size - size % blockAlign
+		file.seek(start + size + (size & 1))
+
+
+def _quietestBlock(file, fmt, start, end):
+	"""The block, counted from start, in the middle of the quietest 50 ms between start
+	and end. Only 16-bit audio is measured, by its first channel; other audio is cut at end."""
+	channels, rate, byteRate, blockAlign, bits = struct.unpack("<HIIHH", fmt[2:16])
+	if bits != 16:
+		return (end - start) // blockAlign
+	step = max(blockAlign, byteRate // 20 // blockAlign * blockAlign)
+	file.seek(start)
+	data = file.read(end - start)
+	best = None
+	for offset in range(0, len(data) - step + 1, step):
+		window = data[offset:offset + step]
+		samples = struct.unpack(f"<{len(window) // 2}h", window)[::channels]
+		loudness = sum(abs(sample) for sample in samples)
+		# The latest of equally quiet moments, so parts are as long as they may be.
+		if best is None or loudness <= best[0]:
+			best = (loudness, offset + step // 2 // blockAlign * blockAlign)
+	return (best[1] if best else end - start) // blockAlign
+
+
+def _splitWav(path, folder):
+	"""path cut into WAV files in folder, each short enough for the voice changer; [] if
+	it is short enough already, and None if it isn't a WAV file this can cut."""
+	with open(path, "rb") as file:
+		found = _wavFormat(file)
+		if found is None:
+			return None
+		fmt, start, size = found
+		channels, rate, byteRate, blockAlign, bits = struct.unpack("<HIIHH", fmt[2:16])
+		if size <= VOICE_CHANGER_MAX_SECONDS * byteRate:
+			return []
+		partBytes = VOICE_CHANGER_PART_SECONDS * byteRate // blockAlign * blockAlign
+		searchBytes = VOICE_CHANGER_PART_SEARCH_SECONDS * byteRate // blockAlign * blockAlign
+		cuts = []
+		position = 0
+		while size - position > partBytes:
+			end = position + partBytes
+			block = _quietestBlock(file, fmt, start + end - searchBytes, start + end)
+			cut = end - searchBytes + block * blockAlign
+			cuts.append(cut)
+			position = cut
+		paths = []
+		position = 0
+		for number, cut in enumerate(cuts + [size], 1):
+			partPath = os.path.join(folder, f"part{number}.wav")
+			length = cut - position
+			with open(partPath, "wb") as part:
+				part.write(b"RIFF" + struct.pack("<I", 4 + 8 + len(fmt) + 8 + length) + b"WAVE")
+				part.write(b"fmt " + struct.pack("<I", len(fmt)) + fmt)
+				part.write(b"data" + struct.pack("<I", length))
+				file.seek(start + position)
+				remaining = length
+				while remaining:
+					chunk = file.read(min(remaining, _api.CHUNK_SIZE * 16))
+					if not chunk:
+						break
+					part.write(chunk)
+					remaining -= len(chunk)
+			paths.append(partPath)
+			position = cut
+		return paths
+
+
+# MPEG audio frame header tables: bitrates in kbit/s by version and layer, and sample rates.
+_MP3_BITRATES = {
+	(1, 1): (0, 32, 64, 96, 128, 160, 192, 224, 256, 288, 320, 352, 384, 416, 448),
+	(1, 2): (0, 32, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 384),
+	(1, 3): (0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320),
+	(2, 1): (0, 32, 48, 56, 64, 80, 96, 112, 128, 144, 160, 176, 192, 224, 256),
+	(2, 2): (0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160),
+}
+_MP3_RATES = {1: (44100, 48000, 32000), 2: (22050, 24000, 16000), 2.5: (11025, 12000, 8000)}
+
+
+def _mp3Frame(header):
+	"""(length in bytes, seconds) of the MPEG audio frame that header, 4 bytes, starts, or None."""
+	value = struct.unpack(">I", header)[0]
+	if value >> 21 != 0x7FF:
+		return None
+	versionBits, layerBits = (value >> 19) & 3, (value >> 17) & 3
+	bitrateIndex, rateIndex, padding = (value >> 12) & 15, (value >> 10) & 3, (value >> 9) & 1
+	if versionBits == 1 or layerBits == 0 or bitrateIndex in (0, 15) or rateIndex == 3:
+		return None
+	version = {3: 1, 2: 2, 0: 2.5}[versionBits]
+	layer = 4 - layerBits
+	# MPEG-2 and 2.5 share one table for layers 2 and 3.
+	table = (1, layer) if version == 1 else (2, 1 if layer == 1 else 2)
+	bitrate = _MP3_BITRATES[table][bitrateIndex] * 1000
+	rate = _MP3_RATES[version][rateIndex]
+	if layer == 1:
+		return (12 * bitrate // rate + padding) * 4, 384 / rate
+	samples = 576 if layer == 3 and version != 1 else 1152
+	return samples // 8 * bitrate // rate + padding, samples / rate
+
+
+def _splitMp3(path, folder):
+	"""path cut at frames into MP3 files in folder, each short enough for the voice changer;
+	[] if it is short enough already, and None if its frames can't be followed."""
+	with open(path, "rb") as file:
+		data = file.read()
+	position = 0
+	# An ID3v2 tag at the start says how long it is.
+	if data[:3] == b"ID3" and len(data) >= 10:
+		size = data[6:10]
+		position = 10 + (size[0] << 21 | size[1] << 14 | size[2] << 7 | size[3])
+	cuts = [position]
+	seconds = 0.0
+	total = 0.0
+	while position + 4 <= len(data):
+		frame = _mp3Frame(data[position:position + 4])
+		if frame is None:
+			# A tag or padding at the end; anything earlier means it isn't plain MP3.
+			if data[position:position + 3] == b"TAG" or not data[position:].strip(b"\0"):
+				break
+			return None
+		length, duration = frame
+		# A Xing, Info or VBRI frame first gives the whole file's length, which a part mustn't carry.
+		if total == 0 and any(tag in data[position + 4:position + 40] for tag in (b"Xing", b"Info", b"VBRI")):
+			position += length
+			cuts[0] = position
+			continue
+		if seconds + duration > VOICE_CHANGER_PART_SECONDS:
+			cuts.append(position)
+			seconds = 0.0
+		seconds += duration
+		total += duration
+		position += length
+	if total <= VOICE_CHANGER_MAX_SECONDS:
+		return []
+	cuts.append(min(position, len(data)))
+	paths = []
+	for number, (begin, end) in enumerate(zip(cuts, cuts[1:]), 1):
+		partPath = os.path.join(folder, f"part{number}.mp3")
+		with open(partPath, "wb") as part:
+			part.write(data[begin:end])
+		paths.append(partPath)
+	return paths
+
+
+def _splitRecording(path, folder):
+	"""path cut into parts in folder that the voice changer takes; [] if it needn't be.
+	Only WAV and MP3 can be cut, without decoding them; other recordings are sent whole."""
+	extension = os.path.splitext(path)[1].lower()
+	try:
+		if extension == ".wav":
+			parts = _splitWav(path, folder)
+		elif extension == ".mp3":
+			parts = _splitMp3(path, folder)
+		else:
+			return []
+	except (OSError, struct.error):
+		log.debugWarning(f"ElevenLabs: could not cut {path} into parts", exc_info=True)
+		return []
+	if parts is None:
+		log.debug(f"ElevenLabs: {path} is sent whole, as its format can't be cut")
+		return []
+	return parts
 
 
 def _speakerNumber(speakerId):
@@ -1032,8 +1261,207 @@ class _TextToAudioTab(_AudioToolTab):
 		return job, _("Creating audio...")
 
 
+class _FileAudioTab(_AudioToolTab):
+	"""A tool that sends an audio file and gets audio back. Subclasses add their controls
+	in makeControls, with _addFileBox first, set fileField, the form field the file is
+	sent in, and define _request, which returns the endpoint's path and its form fields.
+	With splitsLongFiles, a long WAV or MP3 file is sent in parts and the audio joined."""
+
+	splitsLongFiles = False
+
+	def defaultName(self):
+		# Named after the file it was made from, without overwriting it.
+		name = os.path.splitext(os.path.basename(self._source.GetValue().strip()))[0]
+		return f"{name} - ElevenLabs" if name else super().defaultName()
+
+	def _prepare(self):
+		source = self._source.GetValue().strip()
+		if not os.path.isfile(source):
+			# Translators: shown when a tool's button is pressed without a file to send.
+			showError(self, _("Choose a file first."))
+			self._source.SetFocus()
+			return None
+		request = self._request()
+		if request is None:
+			return None
+		path, fields = request
+
+		def send(key, cancel, file, progress):
+			return _api.postFormForAudio(
+				f"{path}?output_format={AUDIO_FORMAT}", key, cancel, fields, [(self.fileField, file)], progress
+			)
+
+		def job(key, cancel, report):
+			if not self.splitsLongFiles:
+				return send(key, cancel, source, self.uploadProgress(report))
+			folder = tempfile.mkdtemp(prefix="elevenlabs-")
+			try:
+				parts = _splitRecording(source, folder)
+				if not parts:
+					return send(key, cancel, source, self.uploadProgress(report))
+				audio = bytearray()
+				contentType = ""
+				for number, part in enumerate(parts, 1):
+					done = (number - 1) * 100
+					report(done // len(parts), _("Part {part} of {parts}...").format(part=number, parts=len(parts)))
+
+					def progress(sent, total, done=done):
+						# Only the percent, as the part is spoken already.
+						report((done + (sent * 100 // total if total else 100)) // len(parts))
+
+					data, contentType = send(key, cancel, part, progress)
+					audio += data
+				return bytes(audio), contentType
+			finally:
+				shutil.rmtree(folder, ignore_errors=True)
+
+		return job, _("Sending the file to ElevenLabs...")
+
+
+class _VoiceChangerTab(_FileAudioTab):
+	"""Makes the speech in an audio file sound like another voice, keeping how it was said.
+	Voice Changer v2 also takes a mode, a pitch shift for singing, and how much of the
+	voice's accent, melody and cadence to use for speech."""
+
+	# Translators: the tab in the ElevenLabs Tools dialog that changes the voice in a recording.
+	title = _("Voice changer")
+	fileField = "audio"
+	splitsLongFiles = True
+
+	def makeControls(self):
+		helper = self.helper
+		# Translators: label of the box for the audio file a tool sends to ElevenLabs.
+		self._source = self._addFileBox(_("Audio &file:"))
+		self._voice = _VoiceChoice(self, _("&Voice:"))
+		self._modelIds = []
+		self._modelList = helper.addLabeledControl(_("&Model:"), wx.Choice, choices=[])
+		self._modelList.Disable()
+		self._modelList.Bind(wx.EVT_CHOICE, lambda evt: self._enableV2())
+		saved = _settings.get("voiceChanger") or {}
+		# Translators: checkbox that removes background noise from the recording before its voice is changed.
+		self._denoiseCheck = helper.addItem(wx.CheckBox(self, label=_("&Remove background noise")))
+		self._denoiseCheck.SetValue(bool(saved.get("removeNoise", False)))
+		self._modeList = helper.addLabeledControl(
+			# Translators: label of the list of whether Voice Changer v2 changes speech or singing.
+			_("Mo&de:"),
+			wx.Choice,
+			choices=[
+				# Translators: the Voice Changer v2 mode for speech.
+				_("Speech"),
+				# Translators: the Voice Changer v2 mode for singing, which keeps the key.
+				_("Singing"),
+			],
+		)
+		self._modeList.SetSelection(1 if saved.get("mode") == "singing" else 0)
+		self._modeList.Bind(wx.EVT_CHOICE, lambda evt: self._enableV2())
+		self._pitchSpin = helper.addLabeledControl(
+			# Translators: label of how many semitones Voice Changer v2 moves singing up or down.
+			_("Pi&tch shift in semitones:"),
+			wx.SpinCtrl,
+			min=-VOICE_CHANGER_MAX_SEMITONES,
+			max=VOICE_CHANGER_MAX_SEMITONES,
+			initial=int(saved.get("pitch") or 0),
+		)
+		accents = [accent for accent, name in VOICE_CHANGER_ACCENTS]
+		self._accentList = helper.addLabeledControl(
+			# Translators: label of the list of accents Voice Changer v2 can give the voice.
+			_("&Accent:"),
+			wx.Choice,
+			# Translators: the accent choice that keeps the chosen voice's own accent.
+			choices=[_("The voice's own")] + [name for accent, name in VOICE_CHANGER_ACCENTS],
+		)
+		accent = saved.get("accent")
+		self._accentList.SetSelection(accents.index(accent) + 1 if accent in accents else 0)
+		# Translators: label of how much of the accent Voice Changer v2 uses, from 0 to 100.
+		self._accentSpin = self._addPercent(_("Accent stre&ngth in percent:"), saved.get("accentStrength"))
+		# Translators: label of how much of the voice's intonation Voice Changer v2 uses, from 0 to 100.
+		self._melodySpin = self._addPercent(_("Mel&ody strength in percent:"), saved.get("melodyStrength"))
+		# Translators: label of how much of the voice's speaking rate and pauses Voice Changer v2 uses, from 0 to 100.
+		self._cadenceSpin = self._addPercent(_("&Cadence strength in percent:"), saved.get("cadenceStrength"))
+		# Translators: button that sends the recording to ElevenLabs to change its voice.
+		self._addJobControls(_("C&hange voice"))
+		self._addAudioResult()
+		self._runButton.Disable()
+		self._enableV2()
+		self._setStatus(_("Loading voices..."), speak=False)
+		self.account.whenLoaded(self._onAccount)
+
+	def _addPercent(self, label, value):
+		return self.helper.addLabeledControl(label, wx.SpinCtrl, min=0, max=100, initial=int(value or 0))
+
+	def _model(self):
+		selection = self._modelList.GetSelection()
+		return self._modelIds[selection] if 0 <= selection < len(self._modelIds) else None
+
+	def _enableV2(self):
+		"""Enables the settings the chosen model and mode take; v1 refuses them all."""
+		v2 = _isVoiceChangerV2(self._model())
+		singing = self._modeList.GetSelection() == 1
+		self._modeList.Enable(v2)
+		self._pitchSpin.Enable(v2 and singing)
+		for control in (self._accentList, self._accentSpin, self._melodySpin, self._cadenceSpin):
+			control.Enable(v2 and not singing)
+
+	def _onAccount(self, account):
+		if not self:
+			return
+		if account.error:
+			self._setStatus(account.error, speak=False)
+			return
+		saved = _settings.get("voiceChanger") or {}
+		self._voice.fill(account.shownVoices(), saved.get("voice") or _synthSetting("voice"))
+		models = account.modelsFor("can_do_voice_conversion") or list(VOICE_CHANGER_MODELS)
+		self._modelIds = [modelId for modelId, name in models]
+		self._modelList.SetItems([name for modelId, name in models])
+		model = saved.get("model")
+		if model not in self._modelIds:
+			# Voice Changer v2 or a multilingual model, which take every language, until another is chosen.
+			model = next((modelId for modelId in self._modelIds if _isVoiceChangerV2(modelId)), None) or next(
+				(modelId for modelId in self._modelIds if "multilingual" in modelId), None
+			)
+		self._modelList.SetSelection(self._modelIds.index(model) if model in self._modelIds else 0)
+		self._modelList.Enable()
+		self._enableV2()
+		self._runButton.Enable()
+		self._setStatus("", speak=False)
+
+	def _request(self):
+		accent = self._accentList.GetSelection()
+		options = {
+			"voice": self._voice.selected,
+			"model": self._model(),
+			"removeNoise": self._denoiseCheck.GetValue(),
+			"mode": "singing" if self._modeList.GetSelection() == 1 else "speech",
+			"pitch": self._pitchSpin.GetValue(),
+			"accent": VOICE_CHANGER_ACCENTS[accent - 1][0] if accent > 0 else None,
+			"accentStrength": self._accentSpin.GetValue(),
+			"melodyStrength": self._melodySpin.GetValue(),
+			"cadenceStrength": self._cadenceSpin.GetValue(),
+		}
+		with _settings.editing() as settings:
+			settings["voiceChanger"] = options
+		fields = [("model_id", options["model"]), ("remove_background_noise", options["removeNoise"])]
+		if _isVoiceChangerV2(options["model"]):
+			# Only what differs from the defaults, and only what the mode takes, as the rest is refused.
+			fields.append(("voice_changer_mode", options["mode"]))
+			if options["mode"] == "singing":
+				if options["pitch"]:
+					fields.append(("pitch_shift_semitones", options["pitch"]))
+			else:
+				if options["accent"]:
+					fields.append(("target_accent", options["accent"]))
+				for field, key in (
+					("accent_strength", "accentStrength"),
+					("melody_strength", "melodyStrength"),
+					("cadence_strength", "cadenceStrength"),
+				):
+					if options[key]:
+						fields.append((field, options[key] / 100))
+		return f"/v1/speech-to-speech/{options['voice']}", fields
+
+
 # The tools' tabs, in the order they're shown.
-TABS = (_SpeechToTextTab, _TextToAudioTab)
+TABS = (_SpeechToTextTab, _TextToAudioTab, _VoiceChangerTab)
 
 
 class ToolsDialog(wx.Dialog):

@@ -588,3 +588,91 @@ msgstr "အသံဖိုင် သိမ်းရန်"
 #. Translators: shown when a tool's audio can't be played.
 msgid "The audio could not be played. See the NVDA log for details."
 msgstr "အသံကို ဖွင့်၍ မရပါ။ အသေးစိတ်အတွက် NVDA မှတ်တမ်းကို ကြည့်ပါ။"
+
+#. Translators: the tab in the ElevenLabs Tools dialog that changes the voice in a recording.
+msgid "Voice changer"
+msgstr "အသံပြောင်းစနစ်"
+
+#. Translators: label of the box for the audio file a tool sends to ElevenLabs.
+msgid "Audio &file:"
+msgstr "အသံ&ဖိုင်:"
+
+#. Translators: checkbox that removes background noise from the recording before its voice is changed.
+msgid "&Remove background noise"
+msgstr "နောက်ခံ &ဆူညံသံကို ဖယ်ရှားရန်"
+
+#. Translators: button that sends the recording to ElevenLabs to change its voice.
+msgid "C&hange voice"
+msgstr "အသံ &ပြောင်းရန်"
+
+#. Translators: shown when a tool's button is pressed without a file to send.
+msgid "Choose a file first."
+msgstr "ဖိုင်တစ်ခုကို ဦးစွာ ရွေးပါ။"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "American"
+msgstr "အမေရိကန်"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "British"
+msgstr "ဗြိတိသျှ"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "Australian"
+msgstr "ဩစတြေးလျ"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "Canadian"
+msgstr "ကနေဒါ"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "Indian"
+msgstr "အိန္ဒိယ"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "Nigerian"
+msgstr "နိုင်ဂျီးရီးယား"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "Scottish"
+msgstr "စကော့တလန်"
+
+#. Translators: an accent Voice Changer v2 can give a voice.
+msgid "South African"
+msgstr "တောင်အာဖရိက"
+
+#. Translators: label of the list of whether Voice Changer v2 changes speech or singing.
+msgid "Mo&de:"
+msgstr "မု&ဒ်:"
+
+#. Translators: the Voice Changer v2 mode for speech.
+msgid "Speech"
+msgstr "စကားပြော"
+
+#. Translators: the Voice Changer v2 mode for singing, which keeps the key.
+msgid "Singing"
+msgstr "သီချင်းဆို"
+
+#. Translators: label of how many semitones Voice Changer v2 moves singing up or down.
+msgid "Pi&tch shift in semitones:"
+msgstr "တစ်&ဝက်တန်ဖြင့် အသံအနိမ့်အမြင့် ရွှေ့ရန်:"
+
+#. Translators: label of the list of accents Voice Changer v2 can give the voice.
+msgid "&Accent:"
+msgstr "&လေယူလေသိမ်း:"
+
+#. Translators: the accent choice that keeps the chosen voice's own accent.
+msgid "The voice's own"
+msgstr "အသံ၏ ကိုယ်ပိုင်"
+
+#. Translators: label of how much of the accent Voice Changer v2 uses, from 0 to 100.
+msgid "Accent stre&ngth in percent:"
+msgstr "လေ&ယူလေသိမ်း အားကောင်းမှု ရာခိုင်နှုန်း:"
+
+#. Translators: label of how much of the voice's intonation Voice Changer v2 uses, from 0 to 100.
+msgid "Mel&ody strength in percent:"
+msgstr "&တေးသွား အားကောင်းမှု ရာခိုင်နှုန်း:"
+
+#. Translators: label of how much of the voice's speaking rate and pauses Voice Changer v2 uses, from 0 to 100.
+msgid "&Cadence strength in percent:"
+msgstr "&စည်းချက် အားကောင်းမှု ရာခိုင်နှုန်း:"

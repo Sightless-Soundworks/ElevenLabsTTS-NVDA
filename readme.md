@@ -91,6 +91,23 @@ Voice tags work as they do in the synthesizer, so [voice="name"] switches voice 
 
 Once the audio is ready, press "Play" to listen to it, and again to stop, and "Save as..." to save it as an MP3 file.
 
+### Voice changer
+
+The Voice changer tab makes the speech in a recording sound like one of your ElevenLabs voices, while keeping how it was said: the timing, the emotion and the intonation. Choose the audio file, the voice and the model, which starts out as Voice Changer v2, or the multilingual one if your account doesn't have v2, and press "Change voice". "Remove background noise" cleans up the recording first. As with Text to audio, "Play" plays the result and "Save as..." saves it as an MP3 file, named after the recording.
+
+ElevenLabs takes 5 minutes at a time, so a longer WAV or MP3 file is cut into parts that are changed one by one and joined again. A WAV file is cut at the quietest moment near each cut, and an MP3 file just before 5 minutes, which can fall in the middle of a word. Other formats are sent whole.
+
+Voice Changer v2 has more settings, which are only available when it's the chosen model:
+
+* Mode: Speech, or Singing, which keeps the key of the song.
+* Pitch shift in semitones: moves singing up or down by up to 24 semitones, or two octaves.
+* Accent: the accent to give the speech, either the voice's own or one of eight others, such as British or Indian.
+* Accent strength in percent: how much of that accent to use. At 0 the speaker keeps their own accent.
+* Melody strength in percent: how much of the voice's own intonation to use instead of the speaker's.
+* Cadence strength in percent: how much of the voice's own speaking rate and pauses to use instead of the speaker's. This can make the result longer or shorter.
+
+The accent, melody and cadence settings are for speech only, and the pitch shift for singing only. The tab remembers your choices for next time.
+
 ## Updates
 
 As NVDA starts, the add-on checks whether a newer version has been released on GitHub, and if so, asks whether you want to update. If you answer Yes, the new version is downloaded and installed, the downloaded file is deleted, and NVDA offers to restart so the new version is used. You can also check at any time with the "Check for updates..." button in the ElevenLabs TTS category of NVDA's settings.
