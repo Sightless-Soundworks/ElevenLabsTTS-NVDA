@@ -517,3 +517,71 @@ msgstr "Prebieha úloha. Zastaviť ju a zavrieť?"
 #. Translators: asked when closing the ElevenLabs Tools dialog with a result that hasn't been saved.
 msgid "Some results haven't been saved. Close anyway?"
 msgstr "Niektoré výsledky neboli uložené. Napriek tomu zavrieť?"
+
+#. Translators: the tab in the ElevenLabs Tools dialog that reads a text into an audio file.
+msgid "Text to audio"
+msgstr "Text na zvuk"
+
+#. Translators: label of the box for the text to read into an audio file.
+msgid "&Text:"
+msgstr "&Text:"
+
+#. Translators: button that puts the text of a text file in the box.
+msgid "&Open text file..."
+msgstr "&Otvoriť textový súbor..."
+
+#. Translators: label of the box choosing a tool's voice.
+msgid "&Voice:"
+msgstr "&Hlas:"
+
+#. Translators: button that reads the text into an audio file with ElevenLabs.
+msgid "Create &audio"
+msgstr "&Vytvoriť zvuk"
+
+#. Translators: button that plays a tool's audio, or stops it while it plays.
+msgid "Pla&y"
+msgstr "Pr&ehrať"
+
+#. Translators: shown while a tool reads the account's voices.
+msgid "Loading voices..."
+msgstr "Načítavajú sa hlasy..."
+
+#. Translators: shown when a tool can't read the account's voices; the reason follows.
+msgid "The voices could not be loaded."
+msgstr "Hlasy sa nepodarilo načítať."
+
+#. Translators: how many characters the text to read has, e.g. "Characters: 1200".
+msgid "Characters: {count}"
+msgstr "Znaky: {count}"
+
+#. Translators: title of the dialog choosing a text file to read into an audio file.
+msgid "Open text file"
+msgstr "Otvoriť textový súbor"
+
+#. Translators: the file types offered when opening a text file.
+msgid "Text files"
+msgstr "Textové súbory"
+
+#. Translators: shown when a text file can't be read.
+msgid "The text file could not be read. See the NVDA log for details."
+msgstr "Textový súbor sa nepodarilo prečítať. Podrobnosti nájdete v zázname NVDA."
+
+#. Translators: shown when Create audio is pressed without any text.
+msgid "Enter the text to read first."
+msgstr "Najprv zadajte text na prečítanie."
+
+#. Translators: shown and spoken while a long text is read in parts, e.g. "Part 2 of 5...".
+msgid "Part {part} of {parts}..."
+msgstr "Časť {part} z {parts}..."
+
+#. Translators: shown and spoken while ElevenLabs reads the text into audio.
+msgid "Creating audio..."
+msgstr "Vytvára sa zvuk..."
+
+#. Translators: title of the dialog saving a tool's audio.
+msgid "Save audio"
+msgstr "Uložiť zvuk"
+
+#. Translators: shown when a tool's audio can't be played.
+msgid "The audio could not be played. See the NVDA log for details."
+msgstr "Zvuk sa nepodarilo prehrať. Podrobnosti nájdete v zázname NVDA."

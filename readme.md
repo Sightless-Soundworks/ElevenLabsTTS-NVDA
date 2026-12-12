@@ -83,6 +83,14 @@ The Speech to text tab writes down what is said in an audio or video file. Choos
 
 Once the transcript is ready, NVDA moves to it, so you can read it with the arrow keys. Save it with "Save as...", as text or as subtitles in SRT format, or copy it with "Copy".
 
+### Text to audio
+
+The Text to audio tab reads a text with one of your ElevenLabs voices and keeps it as an audio file, for example to listen to an article on your phone, or to use the voice in a video. Type or paste the text, or press "Open text file..." to fetch it from a file. Choose the voice and model, which start out as those in NVDA's voice settings, and press "Create audio". The number of characters is shown below the text, as that's what the credits are counted by.
+
+Voice tags work as they do in the synthesizer, so [voice="name"] switches voice in the middle of the text, [voice=random] switches to a random voice from the voice list, and [voice=""] goes back to the voice you chose. Audio tags such as [whispers] work with the models that take them, Eleven v3 and v4. The voice's own settings on the ElevenLabs website are used, not those in NVDA's voice settings. A long text is sent in parts, and you hear which part is being read.
+
+Once the audio is ready, press "Play" to listen to it, and again to stop, and "Save as..." to save it as an MP3 file.
+
 ## Updates
 
 As NVDA starts, the add-on checks whether a newer version has been released on GitHub, and if so, asks whether you want to update. If you answer Yes, the new version is downloaded and installed, the downloaded file is deleted, and NVDA offers to restart so the new version is used. You can also check at any time with the "Check for updates..." button in the ElevenLabs TTS category of NVDA's settings.

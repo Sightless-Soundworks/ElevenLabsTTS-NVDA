@@ -520,3 +520,71 @@ msgstr "Hi ha una tasca en curs. Voleu aturar-la i tancar?"
 #. Translators: asked when closing the ElevenLabs Tools dialog with a result that hasn't been saved.
 msgid "Some results haven't been saved. Close anyway?"
 msgstr "Alguns resultats no s'han desat. Voleu tancar igualment?"
+
+#. Translators: the tab in the ElevenLabs Tools dialog that reads a text into an audio file.
+msgid "Text to audio"
+msgstr "Text a àudio"
+
+#. Translators: label of the box for the text to read into an audio file.
+msgid "&Text:"
+msgstr "&Text:"
+
+#. Translators: button that puts the text of a text file in the box.
+msgid "&Open text file..."
+msgstr "&Obre un fitxer de text..."
+
+#. Translators: label of the box choosing a tool's voice.
+msgid "&Voice:"
+msgstr "&Veu:"
+
+#. Translators: button that reads the text into an audio file with ElevenLabs.
+msgid "Create &audio"
+msgstr "&Crea l'àudio"
+
+#. Translators: button that plays a tool's audio, or stops it while it plays.
+msgid "Pla&y"
+msgstr "&Reprodueix"
+
+#. Translators: shown while a tool reads the account's voices.
+msgid "Loading voices..."
+msgstr "S'estan carregant les veus..."
+
+#. Translators: shown when a tool can't read the account's voices; the reason follows.
+msgid "The voices could not be loaded."
+msgstr "No s'han pogut carregar les veus."
+
+#. Translators: how many characters the text to read has, e.g. "Characters: 1200".
+msgid "Characters: {count}"
+msgstr "Caràcters: {count}"
+
+#. Translators: title of the dialog choosing a text file to read into an audio file.
+msgid "Open text file"
+msgstr "Obre un fitxer de text"
+
+#. Translators: the file types offered when opening a text file.
+msgid "Text files"
+msgstr "Fitxers de text"
+
+#. Translators: shown when a text file can't be read.
+msgid "The text file could not be read. See the NVDA log for details."
+msgstr "No s'ha pogut llegir el fitxer de text. Consulteu el registre de l'NVDA per a més detalls."
+
+#. Translators: shown when Create audio is pressed without any text.
+msgid "Enter the text to read first."
+msgstr "Primer escriviu el text que s'ha de llegir."
+
+#. Translators: shown and spoken while a long text is read in parts, e.g. "Part 2 of 5...".
+msgid "Part {part} of {parts}..."
+msgstr "Part {part} de {parts}..."
+
+#. Translators: shown and spoken while ElevenLabs reads the text into audio.
+msgid "Creating audio..."
+msgstr "S'està creant l'àudio..."
+
+#. Translators: title of the dialog saving a tool's audio.
+msgid "Save audio"
+msgstr "Desa l'àudio"
+
+#. Translators: shown when a tool's audio can't be played.
+msgid "The audio could not be played. See the NVDA log for details."
+msgstr "No s'ha pogut reproduir l'àudio. Consulteu el registre de l'NVDA per a més detalls."

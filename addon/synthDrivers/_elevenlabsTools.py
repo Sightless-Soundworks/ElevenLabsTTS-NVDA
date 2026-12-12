@@ -4,12 +4,17 @@
 #
 # The leading underscore keeps NVDA from listing this module as a synthesizer.
 
+import ctypes
 import os
+import random
 import re
+import shutil
+import tempfile
 import textwrap
 import threading
 
 import api
+import config
 import gui
 import ui
 import wx
@@ -51,6 +56,15 @@ SUBTITLE_MAX_CHARS = 84
 SUBTITLE_LINE_CHARS = 42
 # A pause this long between words starts a new cue.
 SUBTITLE_PAUSE_SECONDS = 1.0
+
+# Audio is asked for as MP3, which every plan gets and every player plays.
+AUDIO_FORMAT = "mp3_44100_128"
+# Extensions for the audio types ElevenLabs answers with; others are taken to be MP3.
+AUDIO_EXTENSIONS = {"audio/mpeg": "mp3", "audio/mp3": "mp3", "audio/wav": "wav", "audio/x-wav": "wav"}
+# Text to audio: the most characters sent at once, fewer if the model takes fewer,
+# and how much of the text around them is sent along so the reading flows on.
+TEXT_PART_CHARS = 3000
+TEXT_CONTEXT_CHARS = 1000
 
 # The open dialog, so a second one isn't opened.
 _dialog = None
@@ -110,6 +124,185 @@ def _writeText(path, text):
 	"""Saves text as UTF-8 with Windows line breaks, which every player and editor reads."""
 	with open(path, "w", encoding="utf-8", newline="\r\n") as file:
 		file.write(text)
+
+
+def _synthSetting(name):
+	"""A setting of the ElevenLabs synthesizer in NVDA's configuration, or None if unset."""
+	try:
+		return config.conf["speech"]["elevenlabs"][name]
+	except Exception:
+		return None
+
+
+def _textParts(text, limit):
+	"""text in parts of at most limit characters, ending with a sentence where possible."""
+	sentences = [s for s in re.split(r"(?<=[.!?\u2026\u3002\uff01\uff1f])\s+|\n+", text) if s.strip()]
+	parts = []
+	current = ""
+	for sentence in sentences:
+		while len(sentence) > limit:
+			# A sentence too long on its own is cut at a space, or anywhere without one.
+			cut = sentence.rfind(" ", 0, limit)
+			if cut <= 0:
+				cut = limit
+			if current:
+				parts.append(current)
+				current = ""
+			parts.append(sentence[:cut])
+			sentence = sentence[cut:].lstrip()
+		if current and len(current) + 1 + len(sentence) > limit:
+			parts.append(current)
+			current = ""
+		current = f"{current} {sentence}" if current else sentence
+	if current:
+		parts.append(current)
+	return parts
+
+
+class _Player:
+	"""Plays an audio file with Windows' MCI, which plays MP3 too, one file at a time.
+	Called on the GUI thread only, as MCI wants its commands from one thread."""
+
+	ALIAS = "elevenLabsTools"
+
+	def __init__(self):
+		self.path = None
+
+	def _send(self, command):
+		answer = ctypes.create_unicode_buffer(128)
+		error = ctypes.windll.winmm.mciSendStringW(command, answer, len(answer), None)
+		if error:
+			raise OSError(f"MCI error {error} for {command!r}")
+		return answer.value
+
+	def play(self, path):
+		self.stop()
+		self._send(f'open "{path}" type mpegvideo alias {self.ALIAS}')
+		self.path = path
+		self._send(f"play {self.ALIAS}")
+
+	def isPlaying(self, path):
+		if self.path != path:
+			return False
+		try:
+			return self._send(f"status {self.ALIAS} mode") == "playing"
+		except OSError:
+			return False
+
+	def stop(self):
+		if self.path is None:
+			return
+		self.path = None
+		try:
+			self._send(f"close {self.ALIAS}")
+		except OSError:
+			log.debugWarning("ElevenLabs: could not stop playing", exc_info=True)
+
+
+_player = _Player()
+
+
+class _Account:
+	"""The account's voices and models, read in the background once per dialog, for the
+	tabs that need them. Each voice is a dict with id, name and builtIn."""
+
+	def __init__(self):
+		self._lock = threading.Lock()
+		self._callbacks = []
+		self._started = False
+		self.voices = None
+		self.models = None
+		# Why they couldn't be read, for the user.
+		self.error = None
+
+	def whenLoaded(self, callback):
+		"""Calls callback(account) on the GUI thread once the account is read, or has failed."""
+		with self._lock:
+			done = self.voices is not None or self.error is not None
+			if not done:
+				self._callbacks.append(callback)
+				start = not self._started
+				self._started = True
+		if done:
+			wx.CallAfter(callback, self)
+		elif start:
+			threading.Thread(target=self._load, name="ElevenLabsToolsAccount", daemon=True).start()
+
+	def _load(self):
+		from synthDrivers.elevenlabs import _alphabetical
+
+		voices = models = error = None
+		key = _settings.getApiKey()
+		if not key:
+			error = _("Add an API key in the ElevenLabs TTS category of NVDA's settings first.")
+		else:
+			try:
+				data = _api.getJson("/v1/voices", key)
+				models = _api.getJson("/v1/models", key)
+				voices = [
+					{
+						"id": voice["voice_id"],
+						"name": voice.get("name") or voice["voice_id"],
+						"builtIn": (voice.get("category") or "").lower() == "premade",
+					}
+					for voice in data.get("voices", ()) if voice.get("voice_id")
+				]
+				# As in the voice settings: ElevenLabs' own first, each in alphabetical order.
+				voices.sort(key=lambda voice: (not voice["builtIn"], _alphabetical(voice["name"])))
+				models = [model for model in models if isinstance(model, dict) and model.get("model_id")]
+			except Exception as e:
+				log.warning(f"ElevenLabs: could not read the voices and models. {e}")
+				# Translators: shown when a tool can't read the account's voices; the reason follows.
+				error = _("The voices could not be loaded.") + " " + (
+					_errorMessage(e) if isinstance(e, _api.ApiError) else str(e)
+				)
+		with self._lock:
+			self.voices, self.models, self.error = voices, models, error
+			callbacks = self._callbacks
+			self._callbacks = []
+		for callback in callbacks:
+			wx.CallAfter(callback, self)
+
+	def shownVoices(self):
+		"""The voices of the types chosen in the ElevenLabs TTS settings, or all if none is."""
+		voiceTypes = _settings.get("voiceTypes", _settings.VOICES_ALL)
+		if voiceTypes not in (_settings.VOICES_BUILT_IN, _settings.VOICES_CUSTOM):
+			return self.voices
+		builtIn = voiceTypes == _settings.VOICES_BUILT_IN
+		return [voice for voice in self.voices if voice["builtIn"] == builtIn] or self.voices
+
+	def modelsFor(self, capability):
+		"""The models with capability, e.g. can_do_text_to_speech, as (id, name)."""
+		return [
+			(model["model_id"], model.get("name") or model["model_id"])
+			for model in self.models or () if model.get(capability)
+		]
+
+	def partLimit(self, modelId):
+		"""The most characters to send modelId at once."""
+		for model in self.models or ():
+			if model.get("model_id") == modelId and model.get("maximum_text_length_per_request"):
+				return min(TEXT_PART_CHARS, int(model["maximum_text_length_per_request"]))
+		return TEXT_PART_CHARS
+
+	def findVoice(self, name, current):
+		"""The voice a voice tag names, found as the synthesizer finds it, or current."""
+		wanted = name.casefold()
+		for voice in self.voices:
+			if voice["name"].casefold() == wanted or voice["id"] == name:
+				return voice["id"]
+		# A tag may give only the start of a name, e.g. Marc for "Marc - calm narrator".
+		for voice in self.voices:
+			folded = voice["name"].casefold()
+			if folded.startswith(wanted) and not folded[len(wanted):len(wanted) + 1].isalnum():
+				return voice["id"]
+		log.warning(f"ElevenLabs: no voice on this account is named {name!r}, so its voice tag is ignored.")
+		return current
+
+	def randomVoice(self, current):
+		"""A random shown voice other than current, or current if there is none."""
+		others = [voice["id"] for voice in self.shownVoices() if voice["id"] != current]
+		return random.choice(others) if others else current
 
 
 def _speakerNumber(speakerId):
@@ -201,8 +394,9 @@ class _ToolTab(wx.Panel):
 	background with the status to show, or None, and _onResult, which shows what
 	the job returned."""
 
-	def __init__(self, parent):
+	def __init__(self, parent, account):
 		super().__init__(parent)
+		self.account = account
 		sizer = wx.BoxSizer(wx.VERTICAL)
 		self.helper = guiHelper.BoxSizerHelper(self, sizer=sizer)
 		# The running job's Event, set to stop it; None while none runs.
@@ -555,8 +749,291 @@ class _SpeechToTextTab(_ToolTab):
 			ui.message(_("Transcript copied"))
 
 
+class _AudioToolTab(_ToolTab):
+	"""A tool whose job returns audio, which can be played and saved. _onResult takes
+	(audio, Content-Type)."""
+
+	def _addAudioResult(self):
+		buttons = self.helper.addItem(guiHelper.ButtonHelper(wx.HORIZONTAL))
+		# Translators: button that plays a tool's audio, or stops it while it plays.
+		self._playButton = buttons.addButton(self, label=_("Pla&y"))
+		self._playButton.Bind(wx.EVT_BUTTON, self._onPlay)
+		self._saveButton = buttons.addButton(self, label=_("&Save as..."))
+		self._saveButton.Bind(wx.EVT_BUTTON, self._onSave)
+		# The result, in a temporary file, until the next result or the dialog closes.
+		self._audioPath = None
+		self._enableAudio()
+
+	def _enableAudio(self):
+		for button in (self._playButton, self._saveButton):
+			button.Enable(self._audioPath is not None)
+
+	def _removeAudio(self):
+		if self._audioPath is None:
+			return
+		if _player.path == self._audioPath:
+			_player.stop()
+		try:
+			os.remove(self._audioPath)
+		except OSError:
+			log.debugWarning(f"ElevenLabs: could not remove {self._audioPath}", exc_info=True)
+		self._audioPath = None
+
+	def _onResult(self, result):
+		audio, contentType = result
+		extension = AUDIO_EXTENSIONS.get(contentType.split(";")[0].strip().lower(), "mp3")
+		self._removeAudio()
+		handle, path = tempfile.mkstemp(prefix="elevenlabs-", suffix=f".{extension}")
+		with os.fdopen(handle, "wb") as file:
+			file.write(audio)
+		self._audioPath = path
+		self.unsaved = True
+		self._enableAudio()
+		self._playButton.SetFocus()
+
+	def _onPlay(self, evt):
+		if _player.isPlaying(self._audioPath):
+			_player.stop()
+			return
+		try:
+			_player.play(self._audioPath)
+		except OSError:
+			log.error("ElevenLabs: could not play the audio", exc_info=True)
+			# Translators: shown when a tool's audio can't be played.
+			showError(self, _("The audio could not be played. See the NVDA log for details."))
+
+	def defaultName(self):
+		"""The name the audio is first saved under, without its extension."""
+		return "ElevenLabs"
+
+	def _onSave(self, evt):
+		extension = os.path.splitext(self._audioPath)[1].lstrip(".")
+		dialog = wx.FileDialog(
+			self,
+			# Translators: title of the dialog saving a tool's audio.
+			_("Save audio"),
+			defaultFile=f"{self.defaultName()}.{extension}",
+			wildcard=f"{extension.upper()} (*.{extension})|*.{extension}",
+			style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT,
+		)
+		try:
+			if dialog.ShowModal() != wx.ID_OK:
+				return
+			path = dialog.GetPath()
+		finally:
+			dialog.Destroy()
+		try:
+			shutil.copyfile(self._audioPath, path)
+		except OSError:
+			self._saveFailed(path)
+			return
+		self._saved()
+
+	def _onRun(self, evt):
+		# The old result stops playing while the new one is made.
+		if not self.busy and _player.path == self._audioPath:
+			_player.stop()
+		super()._onRun(evt)
+
+	def terminate(self):
+		super().terminate()
+		self._removeAudio()
+
+
+class _VoiceChoice:
+	"""A box choosing one of the account's voices, filled once they are read."""
+
+	def __init__(self, tab, label):
+		self.box = tab.helper.addLabeledControl(label, wx.Choice, choices=[])
+		self.box.Disable()
+		self._ids = []
+
+	def fill(self, voices, selected):
+		self._ids = [voice["id"] for voice in voices]
+		self.box.SetItems([voice["name"] for voice in voices])
+		if self._ids:
+			self.box.SetSelection(self._ids.index(selected) if selected in self._ids else 0)
+		self.box.Enable(bool(self._ids))
+
+	@property
+	def selected(self):
+		index = self.box.GetSelection()
+		return self._ids[index] if 0 <= index < len(self._ids) else None
+
+
+class _TextToAudioTab(_AudioToolTab):
+	"""Reads a text with an ElevenLabs voice into an audio file. Voice tags switch voice as in
+	the synthesizer, and a long text is sent in parts."""
+
+	# Translators: the tab in the ElevenLabs Tools dialog that reads a text into an audio file.
+	title = _("Text to audio")
+
+	def makeControls(self):
+		helper = self.helper
+		# Translators: label of the box for the text to read into an audio file.
+		helper.addItem(wx.StaticText(self, label=_("&Text:")))
+		self._text = helper.addItem(
+			wx.TextCtrl(self, style=wx.TE_MULTILINE, size=(550, 150)),
+			proportion=1,
+			flag=wx.EXPAND,
+		)
+		self._text.Bind(wx.EVT_TEXT, lambda evt: self._showCount())
+		self._count = helper.addItem(wx.StaticText(self, label=""))
+		# Translators: button that puts the text of a text file in the box.
+		openButton = helper.addItem(wx.Button(self, label=_("&Open text file...")))
+		openButton.Bind(wx.EVT_BUTTON, self._onOpen)
+		# Translators: label of the box choosing a tool's voice.
+		self._voice = _VoiceChoice(self, _("&Voice:"))
+		self._modelIds = []
+		self._modelList = helper.addLabeledControl(_("&Model:"), wx.Choice, choices=[])
+		self._modelList.Disable()
+		# Translators: button that reads the text into an audio file with ElevenLabs.
+		self._addJobControls(_("Create &audio"))
+		self._addAudioResult()
+		self._showCount()
+		self._runButton.Disable()
+		# Translators: shown while a tool reads the account's voices.
+		self._setStatus(_("Loading voices..."), speak=False)
+		self.account.whenLoaded(self._onAccount)
+
+	def _onAccount(self, account):
+		if not self:
+			return
+		if account.error:
+			self._setStatus(account.error, speak=False)
+			return
+		saved = _settings.get("textToAudio") or {}
+		self._voice.fill(account.shownVoices(), saved.get("voice") or _synthSetting("voice"))
+		models = account.modelsFor("can_do_text_to_speech")
+		if not models:
+			from synthDrivers.elevenlabs import MODELS
+
+			models = [(modelId, info.name) for modelId, info in MODELS.items()]
+		self._modelIds = [modelId for modelId, name in models]
+		self._modelList.SetItems([name for modelId, name in models])
+		model = saved.get("model") or _synthSetting("model")
+		self._modelList.SetSelection(self._modelIds.index(model) if model in self._modelIds else 0)
+		self._modelList.Enable()
+		self._runButton.Enable()
+		self._setStatus("", speak=False)
+
+	def _textToRead(self):
+		from synthDrivers.elevenlabs import _VOICE_TAG
+
+		return _VOICE_TAG.sub(" ", self._text.GetValue())
+
+	def _showCount(self):
+		# Credits are counted by the characters read, so the count follows every change.
+		count = len(self._textToRead().strip())
+		# Translators: how many characters the text to read has, e.g. "Characters: 1200".
+		self._count.SetLabel(_("Characters: {count}").format(count=count))
+
+	def _onOpen(self, evt):
+		dialog = wx.FileDialog(
+			self,
+			# Translators: title of the dialog choosing a text file to read into an audio file.
+			_("Open text file"),
+			# Translators: the file types offered when opening a text file.
+			wildcard=_("Text files") + " (*.txt)|*.txt|" + _("All files") + "|*.*",
+			style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST,
+		)
+		try:
+			if dialog.ShowModal() != wx.ID_OK:
+				return
+			path = dialog.GetPath()
+		finally:
+			dialog.Destroy()
+		try:
+			with open(path, "rb") as file:
+				data = file.read()
+		except OSError:
+			log.error(f"ElevenLabs: could not read {path}", exc_info=True)
+			# Translators: shown when a text file can't be read.
+			showError(self, _("The text file could not be read. See the NVDA log for details."))
+			return
+		try:
+			text = data.decode("utf-8-sig")
+		except UnicodeDecodeError:
+			# Not UTF-8, so most likely the Windows code page.
+			text = data.decode("mbcs", "replace")
+		self._text.SetValue(text)
+		self._text.SetFocus()
+
+	def _segments(self, text, chosen):
+		"""text split at its voice tags into (voice id, text), without the tags."""
+		from synthDrivers.elevenlabs import _VOICE_TAG, _isRandomTag
+
+		segments = []
+		voice = chosen
+		start = 0
+		for match in [*_VOICE_TAG.finditer(text), None]:
+			end = match.start() if match else len(text)
+			piece = text[start:end].strip()
+			if piece and segments and segments[-1][0] == voice:
+				segments[-1] = (voice, f"{segments[-1][1]} {piece}")
+			elif piece:
+				segments.append((voice, piece))
+			if match:
+				name = match.group("name")
+				if _isRandomTag(match):
+					voice = self.account.randomVoice(voice)
+				else:
+					# An empty name is the chosen voice again.
+					voice = self.account.findVoice(name, voice) if name else chosen
+				start = match.end()
+		return segments
+
+	def _prepare(self):
+		text = self._text.GetValue()
+		if not self._textToRead().strip():
+			# Translators: shown when Create audio is pressed without any text.
+			showError(self, _("Enter the text to read first."))
+			self._text.SetFocus()
+			return None
+		voice = self._voice.selected
+		model = self._modelIds[self._modelList.GetSelection()]
+		with _settings.editing() as settings:
+			settings["textToAudio"] = {"voice": voice, "model": model}
+		limit = self.account.partLimit(model)
+		# (voice, text, text before, text after); the text around is the same voice's.
+		requests = []
+		for segmentVoice, segment in self._segments(text, voice):
+			parts = _textParts(segment, limit)
+			for index, part in enumerate(parts):
+				before = " ".join(parts[:index])[-TEXT_CONTEXT_CHARS:]
+				after = " ".join(parts[index + 1:])[:TEXT_CONTEXT_CHARS]
+				requests.append((segmentVoice, part, before, after))
+		total = sum(len(part) for voice, part, before, after in requests)
+
+		def job(key, cancel, report):
+			audio = bytearray()
+			contentType = ""
+			done = 0
+			for number, (requestVoice, part, before, after) in enumerate(requests, 1):
+				if len(requests) > 1:
+					report(
+						done * 100 // total,
+						# Translators: shown and spoken while a long text is read in parts, e.g. "Part 2 of 5...".
+						_("Part {part} of {parts}...").format(part=number, parts=len(requests)),
+					)
+				payload = {"text": part, "model_id": model}
+				if before:
+					payload["previous_text"] = before
+				if after:
+					payload["next_text"] = after
+				data, contentType = _api.postJsonForAudio(
+					f"/v1/text-to-speech/{requestVoice}?output_format={AUDIO_FORMAT}", key, cancel, payload
+				)
+				audio += data
+				done += len(part)
+			return bytes(audio), contentType
+
+		# Translators: shown and spoken while ElevenLabs reads the text into audio.
+		return job, _("Creating audio...")
+
+
 # The tools' tabs, in the order they're shown.
-TABS = (_SpeechToTextTab,)
+TABS = (_SpeechToTextTab, _TextToAudioTab)
 
 
 class ToolsDialog(wx.Dialog):
@@ -569,8 +1046,9 @@ class ToolsDialog(wx.Dialog):
 		super().__init__(parent, title=TITLE, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
 		mainSizer = wx.BoxSizer(wx.VERTICAL)
 		self._notebook = wx.Notebook(self)
+		account = _Account()
 		for tabClass in TABS:
-			self._notebook.AddPage(tabClass(self._notebook), tabClass.title)
+			self._notebook.AddPage(tabClass(self._notebook, account), tabClass.title)
 		mainSizer.Add(self._notebook, proportion=1, flag=wx.EXPAND | wx.ALL, border=guiHelper.BORDER_FOR_DIALOGS)
 		buttons = self.CreateSeparatedButtonSizer(wx.CLOSE)
 		mainSizer.Add(buttons, flag=wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, border=guiHelper.BORDER_FOR_DIALOGS)

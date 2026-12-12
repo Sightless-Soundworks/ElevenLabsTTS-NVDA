@@ -517,3 +517,71 @@ msgstr "एक कार्य चल रहा है। उसे रोकक
 #. Translators: asked when closing the ElevenLabs Tools dialog with a result that hasn't been saved.
 msgid "Some results haven't been saved. Close anyway?"
 msgstr "कुछ परिणाम सहेजे नहीं गए हैं। फिर भी बंद करें?"
+
+#. Translators: the tab in the ElevenLabs Tools dialog that reads a text into an audio file.
+msgid "Text to audio"
+msgstr "पाठ से ऑडियो"
+
+#. Translators: label of the box for the text to read into an audio file.
+msgid "&Text:"
+msgstr "पाठ (&T):"
+
+#. Translators: button that puts the text of a text file in the box.
+msgid "&Open text file..."
+msgstr "पाठ फ़ाइल खोलें (&O)..."
+
+#. Translators: label of the box choosing a tool's voice.
+msgid "&Voice:"
+msgstr "आवाज़ (&V):"
+
+#. Translators: button that reads the text into an audio file with ElevenLabs.
+msgid "Create &audio"
+msgstr "ऑडियो बनाएँ (&A)"
+
+#. Translators: button that plays a tool's audio, or stops it while it plays.
+msgid "Pla&y"
+msgstr "चलाएँ (&Y)"
+
+#. Translators: shown while a tool reads the account's voices.
+msgid "Loading voices..."
+msgstr "आवाज़ें लोड हो रही हैं..."
+
+#. Translators: shown when a tool can't read the account's voices; the reason follows.
+msgid "The voices could not be loaded."
+msgstr "आवाज़ें लोड नहीं की जा सकीं।"
+
+#. Translators: how many characters the text to read has, e.g. "Characters: 1200".
+msgid "Characters: {count}"
+msgstr "वर्ण: {count}"
+
+#. Translators: title of the dialog choosing a text file to read into an audio file.
+msgid "Open text file"
+msgstr "पाठ फ़ाइल खोलें"
+
+#. Translators: the file types offered when opening a text file.
+msgid "Text files"
+msgstr "पाठ फ़ाइलें"
+
+#. Translators: shown when a text file can't be read.
+msgid "The text file could not be read. See the NVDA log for details."
+msgstr "पाठ फ़ाइल पढ़ी नहीं जा सकी। विवरण के लिए NVDA लॉग देखें।"
+
+#. Translators: shown when Create audio is pressed without any text.
+msgid "Enter the text to read first."
+msgstr "पहले पढ़ा जाने वाला पाठ दर्ज करें।"
+
+#. Translators: shown and spoken while a long text is read in parts, e.g. "Part 2 of 5...".
+msgid "Part {part} of {parts}..."
+msgstr "भाग {part} / {parts}..."
+
+#. Translators: shown and spoken while ElevenLabs reads the text into audio.
+msgid "Creating audio..."
+msgstr "ऑडियो बनाया जा रहा है..."
+
+#. Translators: title of the dialog saving a tool's audio.
+msgid "Save audio"
+msgstr "ऑडियो सहेजें"
+
+#. Translators: shown when a tool's audio can't be played.
+msgid "The audio could not be played. See the NVDA log for details."
+msgstr "ऑडियो चलाया नहीं जा सका। विवरण के लिए NVDA लॉग देखें।"

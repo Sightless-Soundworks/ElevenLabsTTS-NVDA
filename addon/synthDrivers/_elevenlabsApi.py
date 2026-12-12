@@ -136,31 +136,13 @@ def _detail(body):
 	return str(detail)
 
 
-def postForm(path, key, cancel, fields=(), files=(), progress=None):
-	"""POSTs a multipart form to path, e.g. /v1/speech-to-text, and returns the JSON answer.
-
-	Raises Cancelled if cancel is set before the answer is read, and ApiError if the
-	request fails."""
-	try:
-		body = _MultipartBody(fields, files, cancel, progress)
-	except OSError as e:
-		# E.g. a file that was moved since it was chosen.
-		raise ApiError(None, str(e))
-	req = urlrequest.Request(
-		f"{_apiBase()}{path}",
-		data=body,
-		method="POST",
-		headers={
-			"xi-api-key": key,
-			"Accept": "application/json",
-			"Content-Type": f"multipart/form-data; boundary={body.boundary}",
-			# Given, so http.client doesn't send the body in chunked encoding.
-			"Content-Length": str(body.length),
-		},
-	)
+def _send(req, cancel):
+	"""Sends req and returns (body, Content-Type) of the answer. Raises Cancelled if cancel
+	is set before the answer is read, and ApiError if the request fails."""
 	try:
 		with urlrequest.urlopen(req, timeout=TIMEOUT) as resp:
 			answer = resp.read()
+			contentType = resp.headers.get("Content-Type", "")
 	except HTTPError as e:
 		try:
 			detail = _detail(e.read().decode("utf-8", "replace"))
@@ -172,12 +154,92 @@ def postForm(path, key, cancel, fields=(), files=(), progress=None):
 	except OSError as e:
 		# Also a file that can't be read.
 		raise ApiError(None, str(e))
-	finally:
-		body.close()
 	# An answer that comes after the user cancelled is ignored.
 	if cancel.is_set():
 		raise Cancelled()
+	return answer, contentType
+
+
+def _json(answer):
 	try:
 		return json.loads(answer.decode("utf-8"))
 	except ValueError as e:
 		raise ApiError(None, f"ElevenLabs sent a response that could not be read: {e}")
+
+
+def _formRequest(path, key, cancel, fields, files, progress):
+	"""A request with a multipart form, and its body, which must be closed."""
+	try:
+		body = _MultipartBody(fields, files, cancel, progress)
+	except OSError as e:
+		# E.g. a file that was moved since it was chosen.
+		raise ApiError(None, str(e))
+	req = urlrequest.Request(
+		f"{_apiBase()}{path}",
+		data=body,
+		method="POST",
+		headers={
+			"xi-api-key": key,
+			"Content-Type": f"multipart/form-data; boundary={body.boundary}",
+			# Given, so http.client doesn't send the body in chunked encoding.
+			"Content-Length": str(body.length),
+		},
+	)
+	return req, body
+
+
+def postForm(path, key, cancel, fields=(), files=(), progress=None):
+	"""POSTs a multipart form to path, e.g. /v1/speech-to-text, and returns the JSON answer.
+
+	Raises Cancelled if cancel is set before the answer is read, and ApiError if the
+	request fails."""
+	req, body = _formRequest(path, key, cancel, fields, files, progress)
+	req.add_header("Accept", "application/json")
+	try:
+		answer, contentType = _send(req, cancel)
+	finally:
+		body.close()
+	return _json(answer)
+
+
+def postFormForAudio(path, key, cancel, fields=(), files=(), progress=None):
+	"""Like postForm, for an endpoint that answers with audio: returns (audio, Content-Type)."""
+	req, body = _formRequest(path, key, cancel, fields, files, progress)
+	try:
+		return _send(req, cancel)
+	finally:
+		body.close()
+
+
+def postJsonForAudio(path, key, cancel, payload):
+	"""POSTs payload as JSON to path, for an endpoint that answers with audio, and returns
+	(audio, Content-Type). Raises as postForm does."""
+	req = urlrequest.Request(
+		f"{_apiBase()}{path}",
+		data=json.dumps(payload).encode("utf-8"),
+		method="POST",
+		headers={"xi-api-key": key, "Content-Type": "application/json"},
+	)
+	if cancel.is_set():
+		raise Cancelled()
+	return _send(req, cancel)
+
+
+def getJson(path, key, timeout=30):
+	"""GETs the JSON document at path, e.g. /v1/voices. Raises ApiError if it fails."""
+	req = urlrequest.Request(
+		f"{_apiBase()}{path}",
+		headers={"xi-api-key": key, "Accept": "application/json"},
+	)
+	try:
+		with urlrequest.urlopen(req, timeout=timeout) as resp:
+			answer = resp.read()
+	except HTTPError as e:
+		try:
+			detail = _detail(e.read().decode("utf-8", "replace"))
+		except Exception:
+			detail = ""
+		raise ApiError(e.code, detail)
+	except (URLError, OSError) as e:
+		raise ApiError(None, str(getattr(e, "reason", e)))
+	return _json(answer)

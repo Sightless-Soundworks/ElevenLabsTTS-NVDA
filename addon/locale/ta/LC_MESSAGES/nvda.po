@@ -520,3 +520,71 @@ msgstr "ஒரு பணி இயங்குகிறது. அதை நி�
 #. Translators: asked when closing the ElevenLabs Tools dialog with a result that hasn't been saved.
 msgid "Some results haven't been saved. Close anyway?"
 msgstr "சில முடிவுகள் சேமிக்கப்படவில்லை. இருந்தாலும் மூடவா?"
+
+#. Translators: the tab in the ElevenLabs Tools dialog that reads a text into an audio file.
+msgid "Text to audio"
+msgstr "உரையிலிருந்து ஒலி"
+
+#. Translators: label of the box for the text to read into an audio file.
+msgid "&Text:"
+msgstr "உரை (&T):"
+
+#. Translators: button that puts the text of a text file in the box.
+msgid "&Open text file..."
+msgstr "உரைக் கோப்பைத் திற (&O)..."
+
+#. Translators: label of the box choosing a tool's voice.
+msgid "&Voice:"
+msgstr "குரல் (&V):"
+
+#. Translators: button that reads the text into an audio file with ElevenLabs.
+msgid "Create &audio"
+msgstr "ஒலியை உருவாக்கு (&A)"
+
+#. Translators: button that plays a tool's audio, or stops it while it plays.
+msgid "Pla&y"
+msgstr "இயக்கு (&Y)"
+
+#. Translators: shown while a tool reads the account's voices.
+msgid "Loading voices..."
+msgstr "குரல்கள் ஏற்றப்படுகின்றன..."
+
+#. Translators: shown when a tool can't read the account's voices; the reason follows.
+msgid "The voices could not be loaded."
+msgstr "குரல்களை ஏற்ற முடியவில்லை."
+
+#. Translators: how many characters the text to read has, e.g. "Characters: 1200".
+msgid "Characters: {count}"
+msgstr "எழுத்துகள்: {count}"
+
+#. Translators: title of the dialog choosing a text file to read into an audio file.
+msgid "Open text file"
+msgstr "உரைக் கோப்பைத் திற"
+
+#. Translators: the file types offered when opening a text file.
+msgid "Text files"
+msgstr "உரைக் கோப்புகள்"
+
+#. Translators: shown when a text file can't be read.
+msgid "The text file could not be read. See the NVDA log for details."
+msgstr "உரைக் கோப்பைப் படிக்க முடியவில்லை. விவரங்களுக்கு NVDA பதிவைப் பார்க்கவும்."
+
+#. Translators: shown when Create audio is pressed without any text.
+msgid "Enter the text to read first."
+msgstr "முதலில் படிக்க வேண்டிய உரையை உள்ளிடவும்."
+
+#. Translators: shown and spoken while a long text is read in parts, e.g. "Part 2 of 5...".
+msgid "Part {part} of {parts}..."
+msgstr "பகுதி {part} / {parts}..."
+
+#. Translators: shown and spoken while ElevenLabs reads the text into audio.
+msgid "Creating audio..."
+msgstr "ஒலி உருவாக்கப்படுகிறது..."
+
+#. Translators: title of the dialog saving a tool's audio.
+msgid "Save audio"
+msgstr "ஒலியைச் சேமி"
+
+#. Translators: shown when a tool's audio can't be played.
+msgid "The audio could not be played. See the NVDA log for details."
+msgstr "ஒலியை இயக்க முடியவில்லை. விவரங்களுக்கு NVDA பதிவைப் பார்க்கவும்."
