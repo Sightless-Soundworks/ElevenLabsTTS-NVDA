@@ -687,3 +687,31 @@ msgstr "აუდიო ან ვიდეო &ფაილი:"
 #. Translators: button that sends the file to ElevenLabs to take the speech out of it.
 msgid "&Isolate voice"
 msgstr "ხმის &იზოლირება"
+
+#. Translators: the tab in the ElevenLabs Tools dialog that makes sound effects from a description.
+msgid "Sound effects"
+msgstr "ხმოვანი ეფექტები"
+
+#. Translators: label of the box describing the sound effect to make, e.g. "rain on a tin roof".
+msgid "&Description:"
+msgstr "&აღწერა:"
+
+#. Translators: label of the box for how long the sound effect lasts.
+msgid "&Length in seconds, 0 for automatic:"
+msgstr "&ხანგრძლივობა წამებში, 0 ავტომატურისთვის:"
+
+#. Translators: checkbox that makes a sound effect that can be repeated without a gap.
+msgid "L&oop seamlessly"
+msgstr "&უწყვეტი გამეორება"
+
+#. Translators: button that sends the description to ElevenLabs to make the sound effect.
+msgid "&Generate"
+msgstr "&გენერირება"
+
+#. Translators: shown when Generate is pressed without a description of the sound.
+msgid "Describe the sound first."
+msgstr "ჯერ აღწერეთ ხმა."
+
+#. Translators: shown and spoken while ElevenLabs makes the sound effect.
+msgid "Generating the sound..."
+msgstr "ხმა გენერირდება..."

@@ -112,6 +112,10 @@ The accent, melody and cadence settings are for speech only, and the pitch shift
 
 The Voice isolator tab takes the speech out of an audio or video file, leaving out background noise, music and other sounds, for example to clean up a recording made outdoors. Choose the file and press "Isolate voice". "Play" plays the result and "Save as..." saves it, named after the file.
 
+### Sound effects
+
+The Sound effects tab makes a sound from a description, such as "rain on a tin roof" or "a door creaking open in an old house". Type the description and press "Generate". ElevenLabs works out how long the sound should be, unless you set a length of up to 30 seconds. "Loop seamlessly" makes a sound that can be repeated without a gap, such as background noise. "Play" plays the sound and "Save as..." saves it as an MP3 file.
+
 ## Updates
 
 As NVDA starts, the add-on checks whether a newer version has been released on GitHub, and if so, asks whether you want to update. If you answer Yes, the new version is downloaded and installed, the downloaded file is deleted, and NVDA offers to restart so the new version is used. You can also check at any time with the "Check for updates..." button in the ElevenLabs TTS category of NVDA's settings.

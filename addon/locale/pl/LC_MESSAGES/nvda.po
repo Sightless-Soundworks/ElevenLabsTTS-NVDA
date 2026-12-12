@@ -685,3 +685,31 @@ msgstr "Plik &audio lub wideo:"
 #. Translators: button that sends the file to ElevenLabs to take the speech out of it.
 msgid "&Isolate voice"
 msgstr "&Izoluj głos"
+
+#. Translators: the tab in the ElevenLabs Tools dialog that makes sound effects from a description.
+msgid "Sound effects"
+msgstr "Efekty dźwiękowe"
+
+#. Translators: label of the box describing the sound effect to make, e.g. "rain on a tin roof".
+msgid "&Description:"
+msgstr "&Opis:"
+
+#. Translators: label of the box for how long the sound effect lasts.
+msgid "&Length in seconds, 0 for automatic:"
+msgstr "&Długość w sekundach, 0 – automatycznie:"
+
+#. Translators: checkbox that makes a sound effect that can be repeated without a gap.
+msgid "L&oop seamlessly"
+msgstr "Z&apętl bez przerwy"
+
+#. Translators: button that sends the description to ElevenLabs to make the sound effect.
+msgid "&Generate"
+msgstr "&Generuj"
+
+#. Translators: shown when Generate is pressed without a description of the sound.
+msgid "Describe the sound first."
+msgstr "Najpierw opisz dźwięk."
+
+#. Translators: shown and spoken while ElevenLabs makes the sound effect.
+msgid "Generating the sound..."
+msgstr "Generowanie dźwięku..."

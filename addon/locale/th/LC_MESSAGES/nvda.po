@@ -684,3 +684,31 @@ msgstr "ไฟล์เสียงหรือวิดีโอ (&F):"
 #. Translators: button that sends the file to ElevenLabs to take the speech out of it.
 msgid "&Isolate voice"
 msgstr "แยกเสียงพูด (&I)"
+
+#. Translators: the tab in the ElevenLabs Tools dialog that makes sound effects from a description.
+msgid "Sound effects"
+msgstr "เอฟเฟกต์เสียง"
+
+#. Translators: label of the box describing the sound effect to make, e.g. "rain on a tin roof".
+msgid "&Description:"
+msgstr "คำอธิบาย (&D):"
+
+#. Translators: label of the box for how long the sound effect lasts.
+msgid "&Length in seconds, 0 for automatic:"
+msgstr "ความยาวเป็นวินาที 0 คืออัตโนมัติ (&L):"
+
+#. Translators: checkbox that makes a sound effect that can be repeated without a gap.
+msgid "L&oop seamlessly"
+msgstr "วนซ้ำต่อเนื่อง (&O)"
+
+#. Translators: button that sends the description to ElevenLabs to make the sound effect.
+msgid "&Generate"
+msgstr "สร้าง (&G)"
+
+#. Translators: shown when Generate is pressed without a description of the sound.
+msgid "Describe the sound first."
+msgstr "โปรดอธิบายเสียงก่อน"
+
+#. Translators: shown and spoken while ElevenLabs makes the sound effect.
+msgid "Generating the sound..."
+msgstr "กำลังสร้างเสียง..."

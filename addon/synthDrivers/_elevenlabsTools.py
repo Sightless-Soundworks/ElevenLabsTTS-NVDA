@@ -90,6 +90,13 @@ VOICE_CHANGER_ACCENTS = (
 )
 # Voice Changer v2 shifts singing by at most this many semitones either way.
 VOICE_CHANGER_MAX_SEMITONES = 24
+# Sound effect models, newest first.
+SOUND_EFFECT_MODELS = (
+	("eleven_text_to_sound_v3", "Eleven Text to Sound v3"),
+	("eleven_text_to_sound_v2", "Eleven Text to Sound v2"),
+)
+# The longest sound effect ElevenLabs makes, in seconds.
+SOUND_EFFECT_MAX_SECONDS = 30
 # Audio is asked for as MP3, which every plan gets and every player plays.
 AUDIO_FORMAT = "mp3_44100_128"
 # Extensions for the audio types ElevenLabs answers with; others are taken to be MP3.
@@ -1483,8 +1490,73 @@ class _VoiceIsolatorTab(_FileAudioTab):
 		return "/v1/audio-isolation", []
 
 
+class _SoundEffectsTab(_AudioToolTab):
+	"""Makes a sound effect from a description of it."""
+
+	# Translators: the tab in the ElevenLabs Tools dialog that makes sound effects from a description.
+	title = _("Sound effects")
+
+	def makeControls(self):
+		helper = self.helper
+		saved = _settings.get("soundEffects") or {}
+		# Translators: label of the box describing the sound effect to make, e.g. "rain on a tin roof".
+		helper.addItem(wx.StaticText(self, label=_("&Description:")))
+		self._description = helper.addItem(
+			wx.TextCtrl(self, style=wx.TE_MULTILINE, size=(550, 80)), flag=wx.EXPAND
+		)
+		self._length = helper.addLabeledControl(
+			# Translators: label of the box for how long the sound effect lasts.
+			_("&Length in seconds, 0 for automatic:"),
+			wx.SpinCtrl,
+			min=0,
+			max=SOUND_EFFECT_MAX_SECONDS,
+			initial=int(saved.get("length", 0)),
+		)
+		# Translators: checkbox that makes a sound effect that can be repeated without a gap.
+		self._loopCheck = helper.addItem(wx.CheckBox(self, label=_("L&oop seamlessly")))
+		self._loopCheck.SetValue(bool(saved.get("loop", False)))
+		self._modelIds = [modelId for modelId, name in SOUND_EFFECT_MODELS]
+		self._modelList = helper.addLabeledControl(
+			_("&Model:"), wx.Choice, choices=[name for modelId, name in SOUND_EFFECT_MODELS]
+		)
+		model = saved.get("model")
+		self._modelList.SetSelection(self._modelIds.index(model) if model in self._modelIds else 0)
+		# Translators: button that sends the description to ElevenLabs to make the sound effect.
+		self._addJobControls(_("&Generate"))
+		self._addAudioResult()
+
+	def _prepare(self):
+		description = self._description.GetValue().strip()
+		if not description:
+			# Translators: shown when Generate is pressed without a description of the sound.
+			showError(self, _("Describe the sound first."))
+			self._description.SetFocus()
+			return None
+		options = {
+			"length": self._length.GetValue(),
+			"loop": self._loopCheck.GetValue(),
+			"model": self._modelIds[self._modelList.GetSelection()],
+		}
+		with _settings.editing() as settings:
+			settings["soundEffects"] = options
+		payload = {"text": description, "model_id": options["model"]}
+		# Without a length, ElevenLabs picks one that suits the description.
+		if options["length"]:
+			payload["duration_seconds"] = options["length"]
+		if options["loop"]:
+			payload["loop"] = True
+
+		def job(key, cancel, report):
+			return _api.postJsonForAudio(
+				f"/v1/sound-generation?output_format={AUDIO_FORMAT}", key, cancel, payload
+			)
+
+		# Translators: shown and spoken while ElevenLabs makes the sound effect.
+		return job, _("Generating the sound...")
+
+
 # The tools' tabs, in the order they're shown.
-TABS = (_SpeechToTextTab, _TextToAudioTab, _VoiceChangerTab, _VoiceIsolatorTab)
+TABS = (_SpeechToTextTab, _TextToAudioTab, _VoiceChangerTab, _VoiceIsolatorTab, _SoundEffectsTab)
 
 
 class ToolsDialog(wx.Dialog):
