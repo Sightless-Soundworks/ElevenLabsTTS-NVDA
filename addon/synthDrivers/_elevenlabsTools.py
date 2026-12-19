@@ -792,10 +792,10 @@ class _ToolTab(wx.ScrolledWindow):
 	"""A tool's tab: what to send, a button that sends it, and the job that runs in the
 	background, with a progress bar and a status line.
 
-	Subclasses add their controls in makeControls, with _addJobControls among them,
-	and define _prepare, which checks the input and returns the job to run in the
-	background with the status to show, or None, and _onResult, which shows what
-	the job returned."""
+	Subclasses add their controls in makeControls: the input, then _addJobControls, then
+	the result's controls. They define _prepare, which returns the job to run with the
+	status to show, or None, _onResult, which shows what the job returned, and hasResult,
+	whether there is something to show."""
 
 	def __init__(self, parent, account):
 		super().__init__(parent, style=wx.VSCROLL | wx.TAB_TRAVERSAL)
@@ -808,14 +808,38 @@ class _ToolTab(wx.ScrolledWindow):
 		# Whether there is a result the user hasn't saved yet.
 		self.unsaved = False
 		self.makeControls()
+		jobControls = (self._runButton, self._stopButton, self._progress, self._status)
+		self._outputs = [
+			control for control in self.GetChildren()
+			if control not in self._inputs and control not in jobControls
+		]
 		outer = wx.BoxSizer(wx.VERTICAL)
 		outer.Add(sizer, proportion=1, flag=wx.EXPAND | wx.ALL, border=guiHelper.BORDER_FOR_DIALOGS)
 		self.SetSizer(outer)
-		self.FitInside()
+		self._updateControls()
 
 	@property
 	def busy(self):
 		return self._cancel is not None
+
+	@property
+	def hasResult(self):
+		raise NotImplementedError
+
+	def _updateControls(self):
+		"""Hides what can't be used while a job runs: the input, and the result's controls
+		unless there is a result already."""
+		for control in self._inputs + [self._runButton]:
+			control.Show(not self.busy)
+		for control in self._outputs:
+			control.Show(self.hasResult or not self.busy)
+		self.Layout()
+		self.FitInside()
+
+	def _focus(self, control):
+		"""Moves the focus to control, unless the user is on another tab."""
+		if self.IsShown():
+			control.SetFocus()
 
 	def _addFileBox(self, label):
 		"""A box for a file's path, with a button that browses for it. Enter starts the job."""
@@ -846,6 +870,8 @@ class _ToolTab(wx.ScrolledWindow):
 
 	def _addJobControls(self, runLabel):
 		"""The button that starts the job, labelled runLabel, and one that stops it."""
+		# Every control added so far is for what to send.
+		self._inputs = list(self.GetChildren())
 		buttons = self.helper.addItem(guiHelper.ButtonHelper(wx.HORIZONTAL))
 		self._runButton = buttons.addButton(self, label=runLabel)
 		self._runButton.Bind(wx.EVT_BUTTON, self._onRun)
@@ -875,9 +901,11 @@ class _ToolTab(wx.ScrolledWindow):
 			return
 		job, status = prepared
 		cancel = self._cancel = threading.Event()
-		self._runButton.Disable()
-		self._stopButton.Enable()
 		self._progress.SetValue(0)
+		self._stopButton.Enable()
+		# Moved first, as the button with the focus is hidden next.
+		self._stopButton.SetFocus()
+		self._updateControls()
 		self._setStatus(status)
 		threading.Thread(
 			target=self._runJob,
@@ -941,9 +969,9 @@ class _ToolTab(wx.ScrolledWindow):
 
 	def _endJob(self):
 		self._cancel = None
-		self._runButton.Enable()
 		self._stopButton.Disable()
 		self._progress.SetValue(0)
+		self._updateControls()
 
 	def _onDone(self, cancel, result):
 		if not self._isCurrent(cancel):
@@ -959,6 +987,9 @@ class _ToolTab(wx.ScrolledWindow):
 		self._endJob()
 		self._setStatus(message, speak=False)
 		showError(self, message)
+		# NVDA may have exited meanwhile.
+		if self:
+			self._focus(self._runButton)
 
 	def _onStop(self, evt):
 		self.stop()
@@ -1078,6 +1109,10 @@ class _SpeechToTextTab(_ToolTab):
 		self._namesCheck.Enable(speakers)
 		self._numbersList.Enable(self._modelIds[self._modelList.GetSelection()] == "scribe_v3")
 
+	@property
+	def hasResult(self):
+		return self._result is not None
+
 	def _enableResult(self):
 		for button in (self._saveButton, self._copyButton):
 			button.Enable(bool(self._transcript.GetValue()))
@@ -1148,9 +1183,10 @@ class _SpeechToTextTab(_ToolTab):
 		self._transcript.SetValue(text)
 		self._enableResult()
 		if text:
-			self._transcript.SetFocus()
+			self._focus(self._transcript)
 			self._transcript.SetInsertionPoint(0)
 		else:
+			self._focus(self._runButton)
 			# Translators: shown and spoken when ElevenLabs heard no speech.
 			self._setStatus(_("ElevenLabs found no speech."))
 
@@ -1211,6 +1247,10 @@ class _AudioToolTab(_ToolTab):
 		self._audioPath = None
 		self._enableAudio()
 
+	@property
+	def hasResult(self):
+		return self._audioPath is not None
+
 	def _enableAudio(self):
 		for button in (self._playButton, self._saveButton):
 			button.Enable(self._audioPath is not None)
@@ -1239,7 +1279,7 @@ class _AudioToolTab(_ToolTab):
 		self._audioPath = path
 		self.unsaved = True
 		self._enableAudio()
-		self._playButton.SetFocus()
+		self._focus(self._playButton)
 
 	def _onPlay(self, evt):
 		if _player.isPlaying(self._audioPath):

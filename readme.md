@@ -71,7 +71,7 @@ The cache is kept in memory and holds about six minutes of audio, dropping what 
 
 "ElevenLabs Tools..." in NVDA's Tools menu, or NVDA+control+e, opens a dialog with more of what ElevenLabs can do, each tool on its own tab. Switch tabs with control+tab. The tools work whether or not you're using the synth, with the API key chosen in the ElevenLabs TTS category of NVDA's settings. If the key's permissions are restricted, it needs each tool you use as well.
 
-A tool sends what you give it to ElevenLabs when you press its button. A progress bar and a status line show how it's going, and NVDA tells you when it's done. "Stop" stops a job that is running. Once everything has been sent, ElevenLabs may still finish the job and count it towards your usage, though the add-on ignores the result. The tools count towards your usage as they do on the ElevenLabs website.
+A tool sends what you give it to ElevenLabs when you press its button. While it works, its settings are hidden, a progress bar and a status line show how it's going, and NVDA tells you when it's done. "Stop" stops a job that is running. Once everything has been sent, ElevenLabs may still finish the job and count it towards your usage, though the add-on ignores the result. The tools count towards your usage as they do on the ElevenLabs website.
 
 If Windows can't play a result inside NVDA, "Play" opens it in your default player instead. Close the dialog with "Close" or Escape. If a job is running, or a result hasn't been saved, you're asked first. If NVDA exits or restarts, the dialog closes without asking.
 
