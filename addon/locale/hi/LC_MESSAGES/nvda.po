@@ -793,3 +793,11 @@ msgstr "विवरण का कितनी बारीकी से पा�
 #. Translators: label of how much the voices in a dub sound like the original speakers.
 msgid "Speake&r similarity, from 0 to 10:"
 msgstr "वक्ताओं से समानता, 0 से 10 तक (&R):"
+
+#. Translators: shown when the account has too few credits for a file; ElevenLabs' explanation follows.
+msgid "There aren't enough credits on your ElevenLabs account to process this file. Add more, or wait a moment if automatic top-up is on, and try again."
+msgstr "इस फ़ाइल को संसाधित करने के लिए आपके ElevenLabs खाते में पर्याप्त क्रेडिट नहीं हैं। और जोड़ें, या स्वचालित टॉप-अप चालू हो तो थोड़ा इंतज़ार करें, और फिर से प्रयास करें।"
+
+#. Translators: shown when the account has too few credits for a text or a sound effect; ElevenLabs' explanation follows.
+msgid "There aren't enough credits on your ElevenLabs account for this. Add more, or wait a moment if automatic top-up is on, and try again."
+msgstr "इसके लिए आपके ElevenLabs खाते में पर्याप्त क्रेडिट नहीं हैं। और जोड़ें, या स्वचालित टॉप-अप चालू हो तो थोड़ा इंतज़ार करें, और फिर से प्रयास करें।"

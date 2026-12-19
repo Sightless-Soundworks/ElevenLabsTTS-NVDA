@@ -193,8 +193,29 @@ class _ToolFailed(Exception):
 	the message for the user."""
 
 
-def _errorMessage(error):
+def _creditsMessage(detail, isFile):
+	"""A message for the user that the account has too few credits, with ElevenLabs' explanation."""
+	if isFile:
+		# Translators: shown when the account has too few credits for a file;
+		# ElevenLabs' explanation follows.
+		message = _(
+			"There aren't enough credits on your ElevenLabs account to process this file. "
+			"Add more, or wait a moment if automatic top-up is on, and try again."
+		)
+	else:
+		# Translators: shown when the account has too few credits for a text or a sound effect;
+		# ElevenLabs' explanation follows.
+		message = _(
+			"There aren't enough credits on your ElevenLabs account for this. "
+			"Add more, or wait a moment if automatic top-up is on, and try again."
+		)
+	return f"{message} {detail}" if detail else message
+
+
+def _errorMessage(error, isFile=False):
 	"""A message for the user about an ApiError, with ElevenLabs' own explanation."""
+	if error.outOfCredits:
+		return _creditsMessage(error.detail, isFile)
 	detail = f" {error.detail}" if error.detail else ""
 	if error.status is None:
 		# Translators: shown when ElevenLabs can't be reached; the reason follows.
@@ -797,6 +818,9 @@ class _ToolTab(wx.ScrolledWindow):
 	status to show, or None, _onResult, which shows what the job returned, and hasResult,
 	whether there is something to show."""
 
+	# Whether the tool sends files or links, for its messages.
+	sendsFiles = False
+
 	def __init__(self, parent, account):
 		super().__init__(parent, style=wx.VSCROLL | wx.TAB_TRAVERSAL)
 		self.SetScrollRate(0, 20)
@@ -931,7 +955,7 @@ class _ToolTab(wx.ScrolledWindow):
 			return
 		except _api.ApiError as e:
 			log.warning(f"ElevenLabs: {type(self).__name__} failed. {e}")
-			wx.CallAfter(self._onFailed, cancel, _errorMessage(e))
+			wx.CallAfter(self._onFailed, cancel, _errorMessage(e, self.sendsFiles))
 			return
 		except _ToolFailed as e:
 			log.warning(f"ElevenLabs: {type(self).__name__} failed. {e}")
@@ -1023,6 +1047,7 @@ class _SpeechToTextTab(_ToolTab):
 
 	# Translators: the tab in the ElevenLabs Tools dialog that transcribes audio and video.
 	title = _("Speech to text")
+	sendsFiles = True
 
 	def makeControls(self):
 		saved = _settings.get("speechToText") or {}
@@ -1654,6 +1679,7 @@ class _FileAudioTab(_AudioToolTab):
 	sent in, and define _request, which returns the endpoint's path and its form fields.
 	With splitsLongFiles, a long WAV or MP3 file is sent in parts and the audio joined."""
 
+	sendsFiles = True
 	splitsLongFiles = False
 
 	# Whether the endpoint takes output_format; one that doesn't says what it sends.
@@ -1968,7 +1994,10 @@ class _SoundEffectsTab(_AudioToolTab):
 
 def _dubFailed(item):
 	"""A _ToolFailed for a dubbing project or language target that failed, with ElevenLabs' reason."""
-	reason = (item.get("error") or {}).get("error") or ""
+	error = item.get("error") or {}
+	reason = error.get("message") or ""
+	if _api.isOutOfCredits(error.get("code"), reason):
+		return _ToolFailed(_creditsMessage(reason, isFile=True))
 	# Translators: shown when ElevenLabs couldn't dub a file; its reason follows.
 	return _ToolFailed(" ".join((_("ElevenLabs could not dub the file."), reason)).strip())
 
@@ -1980,6 +2009,7 @@ class _DubbingTab(_AudioToolTab):
 
 	# Translators: the tab in the ElevenLabs Tools dialog that dubs a recording into another language.
 	title = _("Dubbing")
+	sendsFiles = True
 
 	def makeControls(self):
 		helper = self.helper
@@ -2135,6 +2165,9 @@ class _DubbingTab(_AudioToolTab):
 			if languageIds:
 				target = _api.getJson(f"/v1/dubbing/project/{projectId}/language/{languageIds[0]}", key)
 				if target.get("status") == "failed":
+					if (target.get("error") or {}).get("code") == "project_failed":
+						# Only the project says why.
+						target = _api.getJson(f"/v1/dubbing/project/{projectId}", key)
 					raise _dubFailed(target)
 				# Stale means edited on the website since, which still leaves this output.
 				if target.get("status") in ("completed", "stale") and target.get("outputs"):

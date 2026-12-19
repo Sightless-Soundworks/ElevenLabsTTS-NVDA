@@ -794,3 +794,11 @@ msgstr "تفصیل &کی کتنی قریب سے پیروی کی جائے، فی�
 #. Translators: label of how much the voices in a dub sound like the original speakers.
 msgid "Speake&r similarity, from 0 to 10:"
 msgstr "مقررین &سے مشابہت، 0 سے 10 تک:"
+
+#. Translators: shown when the account has too few credits for a file; ElevenLabs' explanation follows.
+msgid "There aren't enough credits on your ElevenLabs account to process this file. Add more, or wait a moment if automatic top-up is on, and try again."
+msgstr "اس فائل پر کارروائی کے لیے آپ کے ElevenLabs اکاؤنٹ میں کافی کریڈٹس نہیں ہیں۔ مزید شامل کریں، یا اگر خودکار ٹاپ اپ آن ہے تو تھوڑا انتظار کریں، اور دوبارہ کوشش کریں۔"
+
+#. Translators: shown when the account has too few credits for a text or a sound effect; ElevenLabs' explanation follows.
+msgid "There aren't enough credits on your ElevenLabs account for this. Add more, or wait a moment if automatic top-up is on, and try again."
+msgstr "اس کے لیے آپ کے ElevenLabs اکاؤنٹ میں کافی کریڈٹس نہیں ہیں۔ مزید شامل کریں، یا اگر خودکار ٹاپ اپ آن ہے تو تھوڑا انتظار کریں، اور دوبارہ کوشش کریں۔"

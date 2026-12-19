@@ -790,3 +790,11 @@ msgstr "遵循描述的程度(百分比)(&F):"
 #. Translators: label of how much the voices in a dub sound like the original speakers.
 msgid "Speake&r similarity, from 0 to 10:"
 msgstr "与说话人的相似度，0 到 10(&R):"
+
+#. Translators: shown when the account has too few credits for a file; ElevenLabs' explanation follows.
+msgid "There aren't enough credits on your ElevenLabs account to process this file. Add more, or wait a moment if automatic top-up is on, and try again."
+msgstr "您的 ElevenLabs 账户额度不足，无法处理此文件。请增加额度，或者如果已开启自动充值，请稍等片刻，然后重试。"
+
+#. Translators: shown when the account has too few credits for a text or a sound effect; ElevenLabs' explanation follows.
+msgid "There aren't enough credits on your ElevenLabs account for this. Add more, or wait a moment if automatic top-up is on, and try again."
+msgstr "您的 ElevenLabs 账户额度不足，无法执行此操作。请增加额度，或者如果已开启自动充值，请稍等片刻，然后重试。"

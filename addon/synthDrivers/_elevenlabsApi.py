@@ -16,20 +16,37 @@ from urllib.error import HTTPError, URLError
 CHUNK_SIZE = 64 * 1024
 # Seconds the server may stay silent, e.g. while it transcribes a long file.
 TIMEOUT = 900
+# What ElevenLabs calls an account without enough credits, also with HTTP 401.
+OUT_OF_CREDITS_CODES = ("insufficient_credits", "quota_exceeded")
+# What its explanation may say if the error has another code, or none.
+_OUT_OF_CREDITS_TERMS = ("insufficient credits", "not enough credits", "exceeds your quota", "quota exceeded")
 
 
 class ApiError(Exception):
 	"""A request that failed. status is the HTTP status, None if ElevenLabs couldn't be
-	reached, and detail ElevenLabs' explanation, or why it couldn't be reached."""
+	reached, and detail ElevenLabs' explanation, or why it couldn't be reached. code is
+	ElevenLabs' name for the error, if it gave one."""
 
-	def __init__(self, status, detail):
+	def __init__(self, status, detail, code=None):
 		super().__init__(f"HTTP {status}: {detail}" if status else detail)
 		self.status = status
 		self.detail = detail
+		self.code = code
+
+	@property
+	def outOfCredits(self):
+		# HTTP 402 may have another code, e.g. for a feature the plan doesn't have.
+		return isOutOfCredits(self.code, self.detail) or (self.status == 402 and not self.code)
 
 
 class Cancelled(Exception):
 	"""The request was cancelled. Not an OSError, so urllib doesn't wrap it."""
+
+
+def isOutOfCredits(code, detail):
+	"""Whether an error's code or explanation says that the account has too few credits."""
+	detail = (detail or "").lower()
+	return code in OUT_OF_CREDITS_CODES or any(term in detail for term in _OUT_OF_CREDITS_TERMS)
 
 
 def _apiBase():
@@ -136,6 +153,25 @@ def _detail(body):
 	return str(detail)
 
 
+def _code(body):
+	"""ElevenLabs' name for the error in an error response, or None."""
+	try:
+		detail = json.loads(body)["detail"]
+		# Older errors have their name in status.
+		return detail.get("code") or detail.get("status")
+	except (ValueError, KeyError, TypeError, AttributeError):
+		return None
+
+
+def _httpError(e):
+	"""The ApiError for an HTTPError, with what ElevenLabs says about it."""
+	try:
+		body = e.read().decode("utf-8", "replace")
+		return ApiError(e.code, _detail(body), _code(body))
+	except Exception:
+		return ApiError(e.code, "")
+
+
 def _send(req, cancel):
 	"""Sends req and returns (body, Content-Type) of the answer. Raises Cancelled if cancel
 	is set before the answer is read, and ApiError if the request fails."""
@@ -144,11 +180,7 @@ def _send(req, cancel):
 			answer = resp.read()
 			contentType = resp.headers.get("Content-Type", "")
 	except HTTPError as e:
-		try:
-			detail = _detail(e.read().decode("utf-8", "replace"))
-		except Exception:
-			detail = ""
-		raise ApiError(e.code, detail)
+		raise _httpError(e)
 	except URLError as e:
 		raise ApiError(None, str(e.reason))
 	except OSError as e:
@@ -241,11 +273,7 @@ def getJson(path, key, timeout=30):
 		with urlrequest.urlopen(req, timeout=timeout) as resp:
 			answer = resp.read()
 	except HTTPError as e:
-		try:
-			detail = _detail(e.read().decode("utf-8", "replace"))
-		except Exception:
-			detail = ""
-		raise ApiError(e.code, detail)
+		raise _httpError(e)
 	except (URLError, OSError) as e:
 		raise ApiError(None, str(getattr(e, "reason", e)))
 	return _json(answer)

@@ -75,6 +75,8 @@ A tool sends what you give it to ElevenLabs when you press its button. While it 
 
 If Windows can't play a result inside NVDA, "Play" opens it in your default player instead. Close the dialog with "Close" or Escape. If a job is running, or a result hasn't been saved, you're asked first. If NVDA exits or restarts, the dialog closes without asking.
 
+If your account doesn't have enough credits for something, the tool says so. ElevenLabs doesn't let the add-on see whether automatic top-up is on, so the add-on never holds a file back itself: it always sends it, and lets ElevenLabs decide.
+
 ### Speech to text
 
 The Speech to text tab writes down what is said in an audio or video file. Choose the file with "Browse...", or type its path or a link to it, such as a YouTube video, and press "Transcribe" or Enter. The language is detected by itself, but choosing it may make the transcript more accurate. "Mark speakers" puts each speaker's turn on a line of its own, such as "Speaker 1: ...", "Mark sounds such as laughter" adds sounds in brackets, and "Leave out filler words" drops words such as "um" and false starts. The choices are remembered for next time.

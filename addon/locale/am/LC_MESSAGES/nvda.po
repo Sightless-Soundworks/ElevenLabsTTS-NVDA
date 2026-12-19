@@ -791,3 +791,11 @@ msgstr "መግለጫውን &ምን ያህል በቅርበት እንደሚከተ�
 #. Translators: label of how much the voices in a dub sound like the original speakers.
 msgid "Speake&r similarity, from 0 to 10:"
 msgstr "&ከተናጋሪዎቹ ጋር ያለው ተመሳሳይነት፣ ከ0 እስከ 10:"
+
+#. Translators: shown when the account has too few credits for a file; ElevenLabs' explanation follows.
+msgid "There aren't enough credits on your ElevenLabs account to process this file. Add more, or wait a moment if automatic top-up is on, and try again."
+msgstr "ይህን ፋይል ለማስኬድ በElevenLabs መለያዎ ላይ በቂ ክሬዲቶች የሉም። ተጨማሪ ያክሉ፣ ወይም ራስ-ሰር መሙላት በርቶ ከሆነ ትንሽ ይጠብቁ፣ ከዚያ እንደገና ይሞክሩ።"
+
+#. Translators: shown when the account has too few credits for a text or a sound effect; ElevenLabs' explanation follows.
+msgid "There aren't enough credits on your ElevenLabs account for this. Add more, or wait a moment if automatic top-up is on, and try again."
+msgstr "ለዚህ በElevenLabs መለያዎ ላይ በቂ ክሬዲቶች የሉም። ተጨማሪ ያክሉ፣ ወይም ራስ-ሰር መሙላት በርቶ ከሆነ ትንሽ ይጠብቁ፣ ከዚያ እንደገና ይሞክሩ።"

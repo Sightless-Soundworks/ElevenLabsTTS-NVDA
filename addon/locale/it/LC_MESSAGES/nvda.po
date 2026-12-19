@@ -795,3 +795,11 @@ msgstr "&Fedeltà alla descrizione, in percentuale:"
 #. Translators: label of how much the voices in a dub sound like the original speakers.
 msgid "Speake&r similarity, from 0 to 10:"
 msgstr "Somiglianza &con i parlanti, da 0 a 10:"
+
+#. Translators: shown when the account has too few credits for a file; ElevenLabs' explanation follows.
+msgid "There aren't enough credits on your ElevenLabs account to process this file. Add more, or wait a moment if automatic top-up is on, and try again."
+msgstr "Sul tuo account ElevenLabs non ci sono crediti sufficienti per elaborare questo file. Aggiungine altri, o attendi un momento se la ricarica automatica è attiva, e riprova."
+
+#. Translators: shown when the account has too few credits for a text or a sound effect; ElevenLabs' explanation follows.
+msgid "There aren't enough credits on your ElevenLabs account for this. Add more, or wait a moment if automatic top-up is on, and try again."
+msgstr "Sul tuo account ElevenLabs non ci sono crediti sufficienti per questa operazione. Aggiungine altri, o attendi un momento se la ricarica automatica è attiva, e riprova."

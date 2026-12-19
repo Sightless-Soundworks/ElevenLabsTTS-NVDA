@@ -797,3 +797,11 @@ msgstr "Mennyire &kövesse pontosan a leírást, százalékban:"
 #. Translators: label of how much the voices in a dub sound like the original speakers.
 msgid "Speake&r similarity, from 0 to 10:"
 msgstr "&Hasonlóság a beszélőkhöz, 0 és 10 között:"
+
+#. Translators: shown when the account has too few credits for a file; ElevenLabs' explanation follows.
+msgid "There aren't enough credits on your ElevenLabs account to process this file. Add more, or wait a moment if automatic top-up is on, and try again."
+msgstr "Nincs elég kredit az ElevenLabs-fiókjában a fájl feldolgozásához. Vásároljon többet, vagy várjon egy kicsit, ha az automatikus feltöltés be van kapcsolva, majd próbálja újra."
+
+#. Translators: shown when the account has too few credits for a text or a sound effect; ElevenLabs' explanation follows.
+msgid "There aren't enough credits on your ElevenLabs account for this. Add more, or wait a moment if automatic top-up is on, and try again."
+msgstr "Nincs ehhez elég kredit az ElevenLabs-fiókjában. Vásároljon többet, vagy várjon egy kicsit, ha az automatikus feltöltés be van kapcsolva, majd próbálja újra."

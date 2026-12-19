@@ -796,3 +796,11 @@ msgstr "ဖော်ပြချက်ကို မည်မျှ &တိကျ
 #. Translators: label of how much the voices in a dub sound like the original speakers.
 msgid "Speake&r similarity, from 0 to 10:"
 msgstr "ပြောသူများနှင့် &တူညီမှု၊ 0 မှ 10 အထိ:"
+
+#. Translators: shown when the account has too few credits for a file; ElevenLabs' explanation follows.
+msgid "There aren't enough credits on your ElevenLabs account to process this file. Add more, or wait a moment if automatic top-up is on, and try again."
+msgstr "ဤဖိုင်ကို လုပ်ဆောင်ရန် သင့် ElevenLabs အကောင့်တွင် ခရက်ဒစ် မလုံလောက်ပါ။ ထပ်ထည့်ပါ၊ သို့မဟုတ် အလိုအလျောက် ဖြည့်တင်းမှု ဖွင့်ထားပါက ခဏစောင့်ပြီး ထပ်ကြိုးစားပါ။"
+
+#. Translators: shown when the account has too few credits for a text or a sound effect; ElevenLabs' explanation follows.
+msgid "There aren't enough credits on your ElevenLabs account for this. Add more, or wait a moment if automatic top-up is on, and try again."
+msgstr "ဤအရာအတွက် သင့် ElevenLabs အကောင့်တွင် ခရက်ဒစ် မလုံလောက်ပါ။ ထပ်ထည့်ပါ၊ သို့မဟုတ် အလိုအလျောက် ဖြည့်တင်းမှု ဖွင့်ထားပါက ခဏစောင့်ပြီး ထပ်ကြိုးစားပါ။"

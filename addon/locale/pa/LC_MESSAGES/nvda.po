@@ -792,3 +792,11 @@ msgstr "ਵੇਰਵੇ &ਦੀ ਕਿੰਨੀ ਨੇੜਿਓਂ ਪਾਲਣ�
 #. Translators: label of how much the voices in a dub sound like the original speakers.
 msgid "Speake&r similarity, from 0 to 10:"
 msgstr "ਬੁਲਾਰਿਆਂ ਨਾਲ ਸਮਾਨਤਾ, 0 &ਤੋਂ 10 ਤੱਕ:"
+
+#. Translators: shown when the account has too few credits for a file; ElevenLabs' explanation follows.
+msgid "There aren't enough credits on your ElevenLabs account to process this file. Add more, or wait a moment if automatic top-up is on, and try again."
+msgstr "ਇਸ ਫ਼ਾਈਲ ਨੂੰ ਪ੍ਰੋਸੈੱਸ ਕਰਨ ਲਈ ਤੁਹਾਡੇ ElevenLabs ਖਾਤੇ ਵਿੱਚ ਕਾਫ਼ੀ ਕ੍ਰੈਡਿਟ ਨਹੀਂ ਹਨ। ਹੋਰ ਸ਼ਾਮਲ ਕਰੋ, ਜਾਂ ਜੇ ਆਟੋਮੈਟਿਕ ਟੌਪ-ਅੱਪ ਚਾਲੂ ਹੈ ਤਾਂ ਥੋੜ੍ਹਾ ਉਡੀਕੋ, ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।"
+
+#. Translators: shown when the account has too few credits for a text or a sound effect; ElevenLabs' explanation follows.
+msgid "There aren't enough credits on your ElevenLabs account for this. Add more, or wait a moment if automatic top-up is on, and try again."
+msgstr "ਇਸ ਲਈ ਤੁਹਾਡੇ ElevenLabs ਖਾਤੇ ਵਿੱਚ ਕਾਫ਼ੀ ਕ੍ਰੈਡਿਟ ਨਹੀਂ ਹਨ। ਹੋਰ ਸ਼ਾਮਲ ਕਰੋ, ਜਾਂ ਜੇ ਆਟੋਮੈਟਿਕ ਟੌਪ-ਅੱਪ ਚਾਲੂ ਹੈ ਤਾਂ ਥੋੜ੍ਹਾ ਉਡੀਕੋ, ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।"

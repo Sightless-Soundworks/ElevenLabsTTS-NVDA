@@ -794,3 +794,11 @@ msgstr "&Насколько точно следовать описанию, в �
 #. Translators: label of how much the voices in a dub sound like the original speakers.
 msgid "Speake&r similarity, from 0 to 10:"
 msgstr "Сходство с &говорящими, от 0 до 10:"
+
+#. Translators: shown when the account has too few credits for a file; ElevenLabs' explanation follows.
+msgid "There aren't enough credits on your ElevenLabs account to process this file. Add more, or wait a moment if automatic top-up is on, and try again."
+msgstr "На вашей учётной записи ElevenLabs недостаточно кредитов для обработки этого файла. Добавьте кредиты или, если включено автопополнение, немного подождите и повторите попытку."
+
+#. Translators: shown when the account has too few credits for a text or a sound effect; ElevenLabs' explanation follows.
+msgid "There aren't enough credits on your ElevenLabs account for this. Add more, or wait a moment if automatic top-up is on, and try again."
+msgstr "На вашей учётной записи ElevenLabs недостаточно кредитов для этого. Добавьте кредиты или, если включено автопополнение, немного подождите и повторите попытку."
