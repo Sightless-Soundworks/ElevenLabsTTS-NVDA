@@ -836,3 +836,7 @@ msgstr "Kies een map voor de resultaten"
 #. Translators: label of the list choosing which of several opened text files to show.
 msgid "Text f&ile:"
 msgstr "Te&kstbestand:"
+
+#. Translators: spoken when the credit usage could not be fetched; the reason follows.
+msgid "Could not fetch usage. {reason}"
+msgstr "Kan het verbruik niet ophalen. {reason}"

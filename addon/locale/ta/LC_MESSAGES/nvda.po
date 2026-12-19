@@ -836,3 +836,7 @@ msgstr "முடிவுகளுக்கான கோப்புறைய�
 #. Translators: label of the list choosing which of several opened text files to show.
 msgid "Text f&ile:"
 msgstr "உரைக் கோப்பு (&I):"
+
+#. Translators: spoken when the credit usage could not be fetched; the reason follows.
+msgid "Could not fetch usage. {reason}"
+msgstr "பயன்பாட்டைப் பெற முடியவில்லை. {reason}"

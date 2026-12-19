@@ -837,3 +837,7 @@ msgstr "Επιλέξτε φάκελο για τα αποτελέσματα"
 #. Translators: label of the list choosing which of several opened text files to show.
 msgid "Text f&ile:"
 msgstr "Α&ρχείο κειμένου:"
+
+#. Translators: spoken when the credit usage could not be fetched; the reason follows.
+msgid "Could not fetch usage. {reason}"
+msgstr "Δεν ήταν δυνατή η λήψη της χρήσης. {reason}"

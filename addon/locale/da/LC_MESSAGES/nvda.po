@@ -833,3 +833,7 @@ msgstr "Vælg en mappe til resultaterne"
 #. Translators: label of the list choosing which of several opened text files to show.
 msgid "Text f&ile:"
 msgstr "Tekstf&il:"
+
+#. Translators: spoken when the credit usage could not be fetched; the reason follows.
+msgid "Could not fetch usage. {reason}"
+msgstr "Kunne ikke hente forbruget. {reason}"

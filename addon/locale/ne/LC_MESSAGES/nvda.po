@@ -834,3 +834,7 @@ msgstr "नतिजाहरूका लागि फोल्डर छान
 #. Translators: label of the list choosing which of several opened text files to show.
 msgid "Text f&ile:"
 msgstr "पाठ फाइ&ल:"
+
+#. Translators: spoken when the credit usage could not be fetched; the reason follows.
+msgid "Could not fetch usage. {reason}"
+msgstr "प्रयोग ल्याउन सकिएन। {reason}"

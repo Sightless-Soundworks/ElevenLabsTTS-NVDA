@@ -834,3 +834,7 @@ msgstr "Жыйынтыктар үчүн папка тандаңыз"
 #. Translators: label of the list choosing which of several opened text files to show.
 msgid "Text f&ile:"
 msgstr "Текст &файлы:"
+
+#. Translators: spoken when the credit usage could not be fetched; the reason follows.
+msgid "Could not fetch usage. {reason}"
+msgstr "Колдонууну алуу мүмкүн болгон жок. {reason}"

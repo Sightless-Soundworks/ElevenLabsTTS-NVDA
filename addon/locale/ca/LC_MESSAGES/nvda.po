@@ -836,3 +836,7 @@ msgstr "Trieu una carpeta per als resultats"
 #. Translators: label of the list choosing which of several opened text files to show.
 msgid "Text f&ile:"
 msgstr "&Fitxer de text:"
+
+#. Translators: spoken when the credit usage could not be fetched; the reason follows.
+msgid "Could not fetch usage. {reason}"
+msgstr "No s'ha pogut obtenir l'ús. {reason}"

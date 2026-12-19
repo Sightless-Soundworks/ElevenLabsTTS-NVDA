@@ -836,3 +836,7 @@ msgstr "Ordner für die Ergebnisse wählen"
 #. Translators: label of the list choosing which of several opened text files to show.
 msgid "Text f&ile:"
 msgstr "T&extdatei:"
+
+#. Translators: spoken when the credit usage could not be fetched; the reason follows.
+msgid "Could not fetch usage. {reason}"
+msgstr "Der Verbrauch konnte nicht abgerufen werden. {reason}"

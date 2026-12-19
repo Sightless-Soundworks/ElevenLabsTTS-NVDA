@@ -837,3 +837,7 @@ msgstr "Изберете папка за резултатите"
 #. Translators: label of the list choosing which of several opened text files to show.
 msgid "Text f&ile:"
 msgstr "Текстуална &датотека:"
+
+#. Translators: spoken when the credit usage could not be fetched; the reason follows.
+msgid "Could not fetch usage. {reason}"
+msgstr "Потрошувачката не може да се преземе. {reason}"

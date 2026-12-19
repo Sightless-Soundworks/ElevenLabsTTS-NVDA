@@ -836,3 +836,7 @@ msgstr "ရလဒ်များအတွက် ဖိုင်တွဲတစ�
 #. Translators: label of the list choosing which of several opened text files to show.
 msgid "Text f&ile:"
 msgstr "&စာသားဖိုင်:"
+
+#. Translators: spoken when the credit usage could not be fetched; the reason follows.
+msgid "Could not fetch usage. {reason}"
+msgstr "အသုံးပြုမှုကို မရယူနိုင်ပါ။ {reason}"

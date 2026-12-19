@@ -144,7 +144,7 @@ As NVDA starts, the add-on checks whether a newer version has been released on G
 
 These commands work whenever the add-on is installed, whether or not you're using the synth.
 
-Press NVDA+shift+u to hear how many credits you've used on your ElevenLabs account, along with your plan.
+Press NVDA+shift+u to hear how many credits you've used on your ElevenLabs account, along with your plan. If ElevenLabs refuses, for example because the API key no longer works, you hear why.
 
 Press NVDA+shift+v to reload the list of voices and models your ElevenLabs account can use. This is handy if you've upgraded your subscription while using the add-on.
 

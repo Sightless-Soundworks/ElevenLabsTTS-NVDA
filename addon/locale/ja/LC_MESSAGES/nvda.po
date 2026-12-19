@@ -831,3 +831,7 @@ msgstr "結果を保存するフォルダーを選択"
 #. Translators: label of the list choosing which of several opened text files to show.
 msgid "Text f&ile:"
 msgstr "テキスト ファイル(&I):"
+
+#. Translators: spoken when the credit usage could not be fetched; the reason follows.
+msgid "Could not fetch usage. {reason}"
+msgstr "使用量を取得できませんでした。{reason}"

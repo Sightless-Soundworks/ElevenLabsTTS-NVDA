@@ -835,3 +835,7 @@ msgstr "Dooro gal natiijooyinka"
 #. Translators: label of the list choosing which of several opened text files to show.
 msgid "Text f&ile:"
 msgstr "F&ayl qoraal:"
+
+#. Translators: spoken when the credit usage could not be fetched; the reason follows.
+msgid "Could not fetch usage. {reason}"
+msgstr "Isticmaalka lama soo qaadi karin. {reason}"

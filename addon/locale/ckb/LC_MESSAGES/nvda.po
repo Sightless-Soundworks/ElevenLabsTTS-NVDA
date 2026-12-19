@@ -834,3 +834,7 @@ msgstr "بوخچەیەک بۆ ئەنجامەکان هەڵبژێرە"
 #. Translators: label of the list choosing which of several opened text files to show.
 msgid "Text f&ile:"
 msgstr "&پەڕگەی دەق:"
+
+#. Translators: spoken when the credit usage could not be fetched; the reason follows.
+msgid "Could not fetch usage. {reason}"
+msgstr "نەتوانرا بەکارهێنان بهێنرێت. {reason}"

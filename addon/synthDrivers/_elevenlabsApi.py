@@ -163,8 +163,10 @@ def _code(body):
 		return None
 
 
-def _httpError(e):
-	"""The ApiError for an HTTPError, with what ElevenLabs says about it."""
+def requestError(e):
+	"""The ApiError for an OSError from urllib, with ElevenLabs' explanation if it gave one."""
+	if not isinstance(e, HTTPError):
+		return ApiError(None, str(getattr(e, "reason", e)))
 	try:
 		body = e.read().decode("utf-8", "replace")
 		return ApiError(e.code, _detail(body), _code(body))
@@ -179,13 +181,9 @@ def _send(req, cancel):
 		with urlrequest.urlopen(req, timeout=TIMEOUT) as resp:
 			answer = resp.read()
 			contentType = resp.headers.get("Content-Type", "")
-	except HTTPError as e:
-		raise _httpError(e)
-	except URLError as e:
-		raise ApiError(None, str(e.reason))
 	except OSError as e:
 		# Also a file that can't be read.
-		raise ApiError(None, str(e))
+		raise requestError(e)
 	# An answer that comes after the user cancelled is ignored.
 	if cancel.is_set():
 		raise Cancelled()
@@ -272,10 +270,8 @@ def getJson(path, key, timeout=30):
 	try:
 		with urlrequest.urlopen(req, timeout=timeout) as resp:
 			answer = resp.read()
-	except HTTPError as e:
-		raise _httpError(e)
-	except (URLError, OSError) as e:
-		raise ApiError(None, str(getattr(e, "reason", e)))
+	except OSError as e:
+		raise requestError(e)
 	return _json(answer)
 
 

@@ -216,7 +216,7 @@ def _creditsMessage(detail, isFile):
 	return f"{message} {detail}" if detail else message
 
 
-def _errorMessage(error, isFile=False):
+def errorMessage(error, isFile=False):
 	"""A message for the user about an ApiError, with ElevenLabs' own explanation."""
 	if error.outOfCredits:
 		return _creditsMessage(error.detail, isFile)
@@ -424,7 +424,7 @@ class _Account:
 				log.warning(f"ElevenLabs: could not read the voices and models. {e}")
 				# Translators: shown when a tool can't read the account's voices; the reason follows.
 				error = _("The voices could not be loaded.") + " " + (
-					_errorMessage(e) if isinstance(e, _api.ApiError) else str(e)
+					errorMessage(e) if isinstance(e, _api.ApiError) else str(e)
 				)
 		with self._lock:
 			self.voices, self.models, self.error, self.tier = voices, models, error, tier
@@ -1056,7 +1056,7 @@ class _ToolTab(wx.ScrolledWindow):
 				return
 			except _api.ApiError as e:
 				log.warning(f"ElevenLabs: {type(self).__name__} failed. {e}")
-				message = _errorMessage(e, self.sendsFiles)
+				message = errorMessage(e, self.sendsFiles)
 				hopeless = e.outOfCredits or e.status in (401, 403)
 			except _ToolFailed as e:
 				log.warning(f"ElevenLabs: {type(self).__name__} failed. {e}")

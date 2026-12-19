@@ -834,3 +834,7 @@ msgstr "Odaberite mapu za rezultate"
 #. Translators: label of the list choosing which of several opened text files to show.
 msgid "Text f&ile:"
 msgstr "Tekstna &datoteka:"
+
+#. Translators: spoken when the credit usage could not be fetched; the reason follows.
+msgid "Could not fetch usage. {reason}"
+msgstr "Potrošnju nije moguće dohvatiti. {reason}"

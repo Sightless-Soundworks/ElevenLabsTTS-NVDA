@@ -832,3 +832,7 @@ msgstr "Veldu möppu fyrir niðurstöðurnar"
 #. Translators: label of the list choosing which of several opened text files to show.
 msgid "Text f&ile:"
 msgstr "T&extaskrá:"
+
+#. Translators: spoken when the credit usage could not be fetched; the reason follows.
+msgid "Could not fetch usage. {reason}"
+msgstr "Ekki tókst að sækja notkun. {reason}"

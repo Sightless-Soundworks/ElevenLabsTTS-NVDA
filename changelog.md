@@ -1,3 +1,10 @@
+V3.1 (12/19/2026):
+You can now upload multiple files for processing on each tab in the ElevenLabs Tools dialog that supports uploading of files.
+More settings are now available on some tabs in the ElevenLabs Tools dialog.
+Unusable dialog items are now hidden when a job is running in the ElevenLabs Tools dialog.
+If you exit or restart NVDA while the ElevenLabs Tools dialog is open with an unsaved file, it will now close properly rather than just hang.
+The ElevenLabs Tools dialog now displays a more informative error when a job fails due to not enough credits being available.
+
 V3.0 (12/12/2026):
 A new dialog called ElevenLabs Tools has been added to the Tools menu in NVDA. It lets you use more of the ElevenLabs API: transcribe speech to text or subtitles, turn text into an audio file, change the voice in a recording, isolate the speech from background noise, create sound effects from a description, and dub a recording into another language.
 The synthesizer now asks for the best audio format first, up to 48 kHz, and tries the best format again when your plan changes.

@@ -27,6 +27,7 @@ from gui.settingsDialogs import NVDASettingsDialog, SettingsDialog, SettingsPane
 from logHandler import log
 from scriptHandler import script
 from synthDriverHandler import getSynth
+from synthDrivers import _elevenlabsApi as _api
 from synthDrivers import _elevenlabsNavigation as _navigation
 from synthDrivers import _elevenlabsSettings as _settings
 from synthDrivers import _elevenlabsTools as _tools
@@ -484,6 +485,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			opener = urlrequest.build_opener()
 			with opener.open(req, timeout=10) as resp:
 				data = json.loads(resp.read().decode("utf-8"))
+		except OSError as e:
+			error = _api.requestError(e)
+			log.error(f"Could not fetch ElevenLabs usage. {error}")
+			# Translators: spoken when the credit usage could not be fetched; the reason follows.
+			_sayFromThread(_("Could not fetch usage. {reason}").format(reason=_tools.errorMessage(error)))
+			return
 		except Exception:
 			log.error("Could not fetch ElevenLabs usage", exc_info=True)
 			# Translators: spoken when the credit usage could not be fetched.

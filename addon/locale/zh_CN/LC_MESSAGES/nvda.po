@@ -830,3 +830,7 @@ msgstr "选择保存结果的文件夹"
 #. Translators: label of the list choosing which of several opened text files to show.
 msgid "Text f&ile:"
 msgstr "文本文件(&I):"
+
+#. Translators: spoken when the credit usage could not be fetched; the reason follows.
+msgid "Could not fetch usage. {reason}"
+msgstr "无法获取用量。{reason}"
