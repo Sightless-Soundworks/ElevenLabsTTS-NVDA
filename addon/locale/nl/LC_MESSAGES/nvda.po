@@ -756,3 +756,43 @@ msgstr "Bestand wordt voorbereid..."
 #. Translators: shown when ElevenLabs couldn't dub a file; its reason follows.
 msgid "ElevenLabs could not dub the file."
 msgstr "ElevenLabs kan het bestand niet nasynchroniseren."
+
+#. Translators: a choice for how numbers are written in a transcript, e.g. 42.
+msgid "Digits"
+msgstr "Cijfers"
+
+#. Translators: a choice for how numbers are written in a transcript, e.g. forty-two.
+msgid "Words"
+msgstr "Woorden"
+
+#. Translators: label of the box for the most speakers there can be in a file to transcribe.
+msgid "Number &of speakers, 0 for automatic:"
+msgstr "Aantal spr&ekers, 0 voor automatisch:"
+
+#. Translators: checkbox that names speakers in the transcript by what they're called in the recording.
+msgid "Use the speakers' &names if they're said"
+msgstr "Namen &van de sprekers gebruiken als ze worden genoemd"
+
+#. Translators: label of the box choosing how numbers are written in a transcript.
+msgid "Write numbers &as:"
+msgstr "&Getallen schrijven als:"
+
+#. Translators: label of the box for names and terms ElevenLabs should recognize in a recording.
+msgid "Words to l&isten for, separated by commas:"
+msgstr "&Woorden om op te letten, gescheiden door komma's:"
+
+#. Translators: checkbox for using a voice with the settings it has on the ElevenLabs website.
+msgid "Use the voice's own settin&gs"
+msgstr "Eigen &instellingen van de stem gebruiken"
+
+#. Translators: label of the box for a voice's speed, where 100 is normal.
+msgid "Speed in percent"
+msgstr "Snelheid in procent"
+
+#. Translators: label of how closely a sound effect follows its description, from 0 to 100.
+msgid "How closely to &follow the description, in percent:"
+msgstr "&Hoe nauwkeurig de beschrijving wordt gevolgd, in procent:"
+
+#. Translators: label of how much the voices in a dub sound like the original speakers.
+msgid "Speake&r similarity, from 0 to 10:"
+msgstr "&Gelijkenis met de sprekers, van 0 tot 10:"

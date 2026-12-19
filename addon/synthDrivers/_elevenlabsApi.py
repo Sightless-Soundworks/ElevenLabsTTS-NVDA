@@ -225,6 +225,12 @@ def postJsonForAudio(path, key, cancel, payload):
 	return _send(req, cancel)
 
 
+def postJson(path, key, cancel, payload):
+	"""Like postJsonForAudio, for an endpoint that answers with JSON."""
+	answer, contentType = postJsonForAudio(path, key, cancel, payload)
+	return _json(answer)
+
+
 def getJson(path, key, timeout=30):
 	"""GETs the JSON document at path, e.g. /v1/voices. Raises ApiError if it fails."""
 	req = urlrequest.Request(

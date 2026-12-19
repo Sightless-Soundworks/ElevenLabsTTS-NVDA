@@ -757,3 +757,43 @@ msgstr "Προετοιμασία του αρχείου..."
 #. Translators: shown when ElevenLabs couldn't dub a file; its reason follows.
 msgid "ElevenLabs could not dub the file."
 msgstr "Το ElevenLabs δεν μπόρεσε να μεταγλωττίσει το αρχείο."
+
+#. Translators: a choice for how numbers are written in a transcript, e.g. 42.
+msgid "Digits"
+msgstr "Ψηφία"
+
+#. Translators: a choice for how numbers are written in a transcript, e.g. forty-two.
+msgid "Words"
+msgstr "Λέξεις"
+
+#. Translators: label of the box for the most speakers there can be in a file to transcribe.
+msgid "Number &of speakers, 0 for automatic:"
+msgstr "Αρι&θμός ομιλητών, 0 για αυτόματο:"
+
+#. Translators: checkbox that names speakers in the transcript by what they're called in the recording.
+msgid "Use the speakers' &names if they're said"
+msgstr "&Χρήση των ονομάτων των ομιλητών, αν αναφέρονται"
+
+#. Translators: label of the box choosing how numbers are written in a transcript.
+msgid "Write numbers &as:"
+msgstr "Γραφή αριθμών &ως:"
+
+#. Translators: label of the box for names and terms ElevenLabs should recognize in a recording.
+msgid "Words to l&isten for, separated by commas:"
+msgstr "Λέξεις &που πρέπει να αναγνωριστούν, χωρισμένες με κόμματα:"
+
+#. Translators: checkbox for using a voice with the settings it has on the ElevenLabs website.
+msgid "Use the voice's own settin&gs"
+msgstr "Χρήση &των ρυθμίσεων της ίδιας της φωνής"
+
+#. Translators: label of the box for a voice's speed, where 100 is normal.
+msgid "Speed in percent"
+msgstr "Ταχύτητα σε ποσοστό"
+
+#. Translators: label of how closely a sound effect follows its description, from 0 to 100.
+msgid "How closely to &follow the description, in percent:"
+msgstr "Πόσο πιστά να &ακολουθείται η περιγραφή, σε ποσοστό:"
+
+#. Translators: label of how much the voices in a dub sound like the original speakers.
+msgid "Speake&r similarity, from 0 to 10:"
+msgstr "&Ομοιότητα με τους ομιλητές, από 0 έως 10:"

@@ -5,6 +5,7 @@
 # The leading underscore keeps NVDA from listing this module as a synthesizer.
 
 import ctypes
+import json
 import os
 import random
 import re
@@ -70,6 +71,8 @@ VOICE_CHANGER_MODELS = (
 VOICE_CHANGER_MAX_SECONDS = 300
 VOICE_CHANGER_PART_SECONDS = 290
 VOICE_CHANGER_PART_SEARCH_SECONDS = 20
+# The voice_settings v1 takes; v2 has settings of its own.
+VOICE_CHANGER_V1_SETTINGS = ("stability", "similarity_boost", "style", "use_speaker_boost")
 # The accents Voice Changer v2 can give a voice instead of its own.
 VOICE_CHANGER_ACCENTS = (
 	# Translators: an accent Voice Changer v2 can give a voice.
@@ -119,6 +122,28 @@ AUDIO_EXTENSIONS = {"audio/mpeg": "mp3", "audio/mp3": "mp3", "audio/wav": "wav",
 TEXT_PART_CHARS = 3000
 TEXT_CONTEXT_CHARS = 1000
 
+# How closely a sound effect follows its description unless changed, in percent.
+SOUND_EFFECT_INFLUENCE = 30
+# The most speakers speech to text can tell apart.
+SPEECH_TO_TEXT_MAX_SPEAKERS = 32
+# Ways speech to text can write numbers; only v3 takes a choice.
+NUMBER_FORMATS = (
+	# Translators: a choice for how numbers are written in a transcript.
+	(None, _("Automatic")),
+	# Translators: a choice for how numbers are written in a transcript, e.g. 42.
+	("digits", _("Digits")),
+	# Translators: a choice for how numbers are written in a transcript, e.g. forty-two.
+	("words", _("Words")),
+)
+
+# Dubbing models, newest first.
+DUBBING_MODELS = (
+	("dubbing_v2.5", "Dubbing v2.5"),
+	("dubbing_v2", "Dubbing v2"),
+	("dubbing_v1", "Dubbing v1"),
+)
+# How much a dub sounds like the speakers unless changed, from 0 to 10.
+DUBBING_SIMILARITY = 7
 # Seconds between asking ElevenLabs how a dub is going.
 DUBBING_POLL_SECONDS = 5
 
@@ -191,6 +216,26 @@ def _writeText(path, text):
 	"""Saves text as UTF-8 with Windows line breaks, which every player and editor reads."""
 	with open(path, "w", encoding="utf-8", newline="\r\n") as file:
 		file.write(text)
+
+
+# Commas in the scripts the add-on is translated into.
+_COMMAS = ",،、，፣၊"
+
+
+def _terms(text):
+	"""The words and phrases in text, which are separated by commas."""
+	return [term.strip() for term in re.split(f"[{_COMMAS}]", text) if term.strip()]
+
+
+def _languages():
+	"""The driver's languages as (id, name), named and sorted as in the voice settings."""
+	from synthDrivers.elevenlabs import LANGUAGES, _languageName
+
+	languages = sorted(
+		((langId, _languageName(langId, name)) for langId, name in LANGUAGES.items() if langId != "auto"),
+		key=lambda item: item[1].lower(),
+	)
+	return [("auto", _languageName("auto", LANGUAGES["auto"]))] + languages
 
 
 def _synthSetting(name):
@@ -665,7 +710,9 @@ def _speakerNumber(speakerId):
 	return int(match.group(1)) + 1 if match else None
 
 
-def _speakerLabel(speakerId):
+def _speakerLabel(speakerId, names):
+	if names.get(speakerId):
+		return names[speakerId]
 	number = _speakerNumber(speakerId)
 	if number is None:
 		return speakerId
@@ -678,6 +725,8 @@ def _transcriptText(result, speakers):
 	words = result.get("words") or []
 	if not speakers or not any(word.get("speaker_id") for word in words):
 		return (result.get("text") or "").strip()
+	# Only there if ElevenLabs was asked to find them.
+	names = result.get("speaker_names") or {}
 	lines = []
 	speaker = None
 	text = ""
@@ -685,12 +734,12 @@ def _transcriptText(result, speakers):
 		# Spaces come as words of their own, which don't start a speaker's turn.
 		if word.get("type") != "spacing" and word.get("speaker_id") not in (None, speaker):
 			if text.strip():
-				lines.append(f"{_speakerLabel(speaker)}: {text.strip()}")
+				lines.append(f"{_speakerLabel(speaker, names)}: {text.strip()}")
 			speaker = word["speaker_id"]
 			text = ""
 		text += word.get("text", "")
 	if text.strip():
-		lines.append(f"{_speakerLabel(speaker)}: {text.strip()}")
+		lines.append(f"{_speakerLabel(speaker, names)}: {text.strip()}")
 	return "\n".join(lines)
 
 
@@ -739,7 +788,7 @@ def _subtitles(words):
 	return "\n\n".join(blocks) + "\n"
 
 
-class _ToolTab(wx.Panel):
+class _ToolTab(wx.ScrolledWindow):
 	"""A tool's tab: what to send, a button that sends it, and the job that runs in the
 	background, with a progress bar and a status line.
 
@@ -749,7 +798,8 @@ class _ToolTab(wx.Panel):
 	the job returned."""
 
 	def __init__(self, parent, account):
-		super().__init__(parent)
+		super().__init__(parent, style=wx.VSCROLL | wx.TAB_TRAVERSAL)
+		self.SetScrollRate(0, 20)
 		self.account = account
 		sizer = wx.BoxSizer(wx.VERTICAL)
 		self.helper = guiHelper.BoxSizerHelper(self, sizer=sizer)
@@ -761,6 +811,7 @@ class _ToolTab(wx.Panel):
 		outer = wx.BoxSizer(wx.VERTICAL)
 		outer.Add(sizer, proportion=1, flag=wx.EXPAND | wx.ALL, border=guiHelper.BORDER_FOR_DIALOGS)
 		self.SetSizer(outer)
+		self.FitInside()
 
 	@property
 	def busy(self):
@@ -943,9 +994,6 @@ class _SpeechToTextTab(_ToolTab):
 	title = _("Speech to text")
 
 	def makeControls(self):
-		# The driver's languages, named and sorted as in the voice settings.
-		from synthDrivers.elevenlabs import LANGUAGES, _languageName
-
 		saved = _settings.get("speechToText") or {}
 		helper = self.helper
 		# Translators: label of the box for the file or link to transcribe.
@@ -959,11 +1007,8 @@ class _SpeechToTextTab(_ToolTab):
 		)
 		model = saved.get("model")
 		self._modelList.SetSelection(self._modelIds.index(model) if model in self._modelIds else 0)
-		languages = sorted(
-			((langId, _languageName(langId, name)) for langId, name in LANGUAGES.items() if langId != "auto"),
-			key=lambda item: item[1].lower(),
-		)
-		languages.insert(0, ("auto", _languageName("auto", LANGUAGES["auto"])))
+		self._modelList.Bind(wx.EVT_CHOICE, lambda evt: self._enableOptions())
+		languages = _languages()
 		self._languageIds = [langId for langId, name in languages]
 		self._languageList = helper.addLabeledControl(
 			# Translators: label of the box choosing the language spoken in the file to transcribe.
@@ -976,12 +1021,36 @@ class _SpeechToTextTab(_ToolTab):
 		# Translators: checkbox that puts each speaker's turn on a line of its own in the transcript.
 		self._speakersCheck = helper.addItem(wx.CheckBox(self, label=_("Mark spea&kers")))
 		self._speakersCheck.SetValue(bool(saved.get("speakers", False)))
+		self._speakersCheck.Bind(wx.EVT_CHECKBOX, lambda evt: self._enableOptions())
+		self._speakerCount = helper.addLabeledControl(
+			# Translators: label of the box for the most speakers there can be in a file to transcribe.
+			_("Number &of speakers, 0 for automatic:"),
+			wx.SpinCtrl,
+			min=0,
+			max=SPEECH_TO_TEXT_MAX_SPEAKERS,
+			initial=int(saved.get("speakerCount") or 0),
+		)
+		# Translators: checkbox that names speakers in the transcript by what they're called in the recording.
+		self._namesCheck = helper.addItem(wx.CheckBox(self, label=_("Use the speakers' &names if they're said")))
+		self._namesCheck.SetValue(bool(saved.get("speakerNames", False)))
 		# Translators: checkbox that marks sounds such as laughter in the transcript.
 		self._eventsCheck = helper.addItem(wx.CheckBox(self, label=_("Mark sounds such as laug&hter")))
 		self._eventsCheck.SetValue(bool(saved.get("events", True)))
 		# Translators: checkbox that leaves filler words such as "um" out of the transcript.
 		self._noVerbatimCheck = helper.addItem(wx.CheckBox(self, label=_("Leave out filler &words")))
 		self._noVerbatimCheck.SetValue(bool(saved.get("noVerbatim", False)))
+		self._numberFormats = [numberFormat for numberFormat, name in NUMBER_FORMATS]
+		self._numbersList = helper.addLabeledControl(
+			# Translators: label of the box choosing how numbers are written in a transcript.
+			_("Write numbers &as:"),
+			wx.Choice,
+			choices=[name for numberFormat, name in NUMBER_FORMATS],
+		)
+		numbers = saved.get("numbers")
+		self._numbersList.SetSelection(self._numberFormats.index(numbers) if numbers in self._numberFormats else 0)
+		# Translators: label of the box for names and terms ElevenLabs should recognize in a recording.
+		self._termsBox = helper.addLabeledControl(_("Words to l&isten for, separated by commas:"), wx.TextCtrl)
+		self._termsBox.SetValue(saved.get("terms") or "")
 		# Translators: button that sends the file or link to ElevenLabs to be transcribed.
 		self._addJobControls(_("&Transcribe"))
 		# Translators: label of the box showing the transcript.
@@ -1000,6 +1069,14 @@ class _SpeechToTextTab(_ToolTab):
 		self._copyButton.Bind(wx.EVT_BUTTON, self._onCopy)
 		self._result = None
 		self._enableResult()
+		self._enableOptions()
+
+	def _enableOptions(self):
+		"""Enables the settings that can be used with the chosen model and speakers."""
+		speakers = self._speakersCheck.GetValue()
+		self._speakerCount.Enable(speakers)
+		self._namesCheck.Enable(speakers)
+		self._numbersList.Enable(self._modelIds[self._modelList.GetSelection()] == "scribe_v3")
 
 	def _enableResult(self):
 		for button in (self._saveButton, self._copyButton):
@@ -1019,6 +1096,10 @@ class _SpeechToTextTab(_ToolTab):
 			"speakers": self._speakersCheck.GetValue(),
 			"events": self._eventsCheck.GetValue(),
 			"noVerbatim": self._noVerbatimCheck.GetValue(),
+			"speakerCount": self._speakerCount.GetValue(),
+			"speakerNames": self._namesCheck.GetValue(),
+			"numbers": self._numberFormats[self._numbersList.GetSelection()],
+			"terms": self._termsBox.GetValue().strip(),
 		}
 		# Remembered for next time.
 		with _settings.editing() as settings:
@@ -1035,6 +1116,14 @@ class _SpeechToTextTab(_ToolTab):
 		if options["noVerbatim"]:
 			# Only sent when checked, in case a model doesn't take it.
 			fields.append(("no_verbatim", True))
+		if options["speakers"]:
+			if options["speakerCount"]:
+				fields.append(("num_speakers", options["speakerCount"]))
+			if options["speakerNames"]:
+				fields.append(("infer_speaker_names", True))
+		if options["numbers"] and options["model"] == "scribe_v3":
+			fields.append(("numbers_format", options["numbers"]))
+		fields.extend(("keyterms", term) for term in _terms(options["terms"]))
 		files = []
 		if isLink:
 			fields.append(("source_url", source))
@@ -1229,6 +1318,63 @@ class _VoiceChoice:
 		return self._ids[index] if 0 <= index < len(self._ids) else None
 
 
+class _VoiceSettings:
+	"""How a voice sounds: a checkbox for its own settings on ElevenLabs' website, and
+	controls for choosing others, named as in the voice_settings they're sent in. Only
+	those in offered, which some of the tool's models take, are shown."""
+
+	def __init__(self, tab, saved, offered):
+		from synthDrivers import elevenlabs as driver
+
+		helper = tab.helper
+		# Translators: checkbox for using a voice with the settings it has on the ElevenLabs website.
+		self._ownCheck = helper.addItem(wx.CheckBox(tab, label=_("Use the voice's own settin&gs")))
+		self._ownCheck.SetValue(bool(saved.get("own", True)))
+		self._ownCheck.Bind(wx.EVT_CHECKBOX, lambda evt: self.enable(self._taken))
+		slowest, fastest = (round(speed * 100) for speed in driver.API_SPEED_RANGE)
+		self._controls = {}
+		for name, label, least, most, default in (
+			("stability", _("Stability"), 0, 100, driver.DEFAULT_STABILITY),
+			("similarity_boost", _("Clarity"), 0, 100, driver.DEFAULT_CLARITY),
+			("style", _("Style"), 0, 100, driver.DEFAULT_STYLE),
+			# Translators: label of the box for a voice's speed, where 100 is normal.
+			("speed", _("Speed in percent"), slowest, fastest, 100),
+		):
+			if name in offered:
+				self._controls[name] = helper.addLabeledControl(
+					f"{label}:", wx.SpinCtrl, min=least, max=most, initial=int(saved.get(name, default))
+				)
+		boost = self._controls["use_speaker_boost"] = helper.addItem(wx.CheckBox(tab, label=_("Speaker boost")))
+		boost.SetValue(bool(saved.get("use_speaker_boost", driver.DEFAULT_SPEAKER_BOOST)))
+		self.enable(())
+
+	def enable(self, taken):
+		"""Enables the settings in taken, the names of those that the chosen model takes."""
+		self._taken = taken
+		self._ownCheck.Enable(any(name in taken for name in self._controls))
+		for name, control in self._controls.items():
+			control.Enable(name in taken and not self._ownCheck.GetValue())
+
+	def options(self):
+		"""What to remember for next time."""
+		return {"own": self._ownCheck.GetValue(), **{n: c.GetValue() for n, c in self._controls.items()}}
+
+	def values(self, model):
+		"""The voice_settings to send to model, or None for the voice's own."""
+		from synthDrivers.elevenlabs import PRESET_STABILITY_MODELS, STABILITY_PRESETS
+
+		values = {
+			name: value if isinstance(value, bool) else value / 100
+			for name, value in ((name, control.GetValue()) for name, control in self._controls.items())
+			if name in self._taken
+		}
+		if self._ownCheck.GetValue() or not values:
+			return None
+		if model in PRESET_STABILITY_MODELS and "stability" in values:
+			values["stability"] = min(STABILITY_PRESETS, key=lambda preset: abs(preset - values["stability"]))
+		return values
+
+
 class _TextToAudioTab(_AudioToolTab):
 	"""Reads a text with an ElevenLabs voice into an audio file. Voice tags switch voice as in
 	the synthesizer, and a long text is sent in parts."""
@@ -1237,6 +1383,8 @@ class _TextToAudioTab(_AudioToolTab):
 	title = _("Text to audio")
 
 	def makeControls(self):
+		from synthDrivers.elevenlabs import NORMALIZATIONS
+
 		helper = self.helper
 		# Translators: label of the box for the text to read into an audio file.
 		helper.addItem(wx.StaticText(self, label=_("&Text:")))
@@ -1255,10 +1403,31 @@ class _TextToAudioTab(_AudioToolTab):
 		self._modelIds = []
 		self._modelList = helper.addLabeledControl(_("&Model:"), wx.Choice, choices=[])
 		self._modelList.Disable()
+		self._modelList.Bind(wx.EVT_CHOICE, lambda evt: self._enableOptions())
+		saved = _settings.get("textToAudio") or {}
+		languages = _languages()
+		self._languageIds = [langId for langId, name in languages]
+		self._languageList = helper.addLabeledControl(
+			_("&Language:"), wx.Choice, choices=[name for langId, name in languages]
+		)
+		language = saved.get("language")
+		self._languageList.SetSelection(self._languageIds.index(language) if language in self._languageIds else 0)
+		self._normalizations = list(NORMALIZATIONS)
+		self._normalizationList = helper.addLabeledControl(
+			_("Text normalization") + ":", wx.Choice, choices=list(NORMALIZATIONS.values())
+		)
+		normalization = saved.get("normalization")
+		self._normalizationList.SetSelection(
+			self._normalizations.index(normalization) if normalization in self._normalizations else 0
+		)
+		self._voiceSettings = _VoiceSettings(
+			self, saved.get("voiceSettings") or {}, VOICE_CHANGER_V1_SETTINGS + ("speed",)
+		)
 		# Translators: button that reads the text into an audio file with ElevenLabs.
 		self._addJobControls(_("Create &audio"))
 		self._addAudioResult()
 		self._showCount()
+		self._enableOptions()
 		self._runButton.Disable()
 		# Translators: shown while a tool reads the account's voices.
 		self._setStatus(_("Loading voices..."), speak=False)
@@ -1282,8 +1451,23 @@ class _TextToAudioTab(_AudioToolTab):
 		model = saved.get("model") or _synthSetting("model")
 		self._modelList.SetSelection(self._modelIds.index(model) if model in self._modelIds else 0)
 		self._modelList.Enable()
+		self._enableOptions()
 		self._runButton.Enable()
 		self._setStatus("", speak=False)
+
+	def _model(self):
+		selection = self._modelList.GetSelection()
+		return self._modelIds[selection] if 0 <= selection < len(self._modelIds) else None
+
+	def _enableOptions(self):
+		"""Enables the settings the chosen model takes."""
+		from synthDrivers.elevenlabs import _modelInfo
+
+		model = self._model()
+		taken = _modelInfo(model).settings if model else ()
+		self._languageList.Enable(bool(model) and _modelInfo(model).languageCode)
+		self._normalizationList.Enable("apply_text_normalization" in taken)
+		self._voiceSettings.enable(taken)
 
 	def _textToRead(self):
 		from synthDrivers.elevenlabs import _VOICE_TAG
@@ -1359,9 +1543,26 @@ class _TextToAudioTab(_AudioToolTab):
 			self._text.SetFocus()
 			return None
 		voice = self._voice.selected
-		model = self._modelIds[self._modelList.GetSelection()]
+		model = self._model()
+		language = self._languageIds[self._languageList.GetSelection()]
+		normalization = self._normalizations[self._normalizationList.GetSelection()]
 		with _settings.editing() as settings:
-			settings["textToAudio"] = {"voice": voice, "model": model}
+			settings["textToAudio"] = {
+				"voice": voice,
+				"model": model,
+				"language": language,
+				"normalization": normalization,
+				"voiceSettings": self._voiceSettings.options(),
+			}
+		# Only what differs from the defaults, and only what the model takes.
+		options = {"model_id": model}
+		if language != "auto" and self._languageList.IsEnabled():
+			options["language_code"] = language
+		if normalization != "auto" and self._normalizationList.IsEnabled():
+			options["apply_text_normalization"] = normalization
+		voiceSettings = self._voiceSettings.values(model)
+		if voiceSettings:
+			options["voice_settings"] = voiceSettings
 		limit = self.account.partLimit(model)
 		# (voice, text, text before, text after); the text around is the same voice's.
 		requests = []
@@ -1385,7 +1586,7 @@ class _TextToAudioTab(_AudioToolTab):
 						# Translators: shown and spoken while a long text is read in parts, e.g. "Part 2 of 5...".
 						_("Part {part} of {parts}...").format(part=number, parts=len(requests)),
 					)
-				payload = {"text": part, "model_id": model}
+				payload = {"text": part, **options}
 				if before:
 					payload["previous_text"] = before
 				if after:
@@ -1478,8 +1679,8 @@ class _FileAudioTab(_AudioToolTab):
 
 class _VoiceChangerTab(_FileAudioTab):
 	"""Makes the speech in an audio file sound like another voice, keeping how it was said.
-	Voice Changer v2 also takes a mode, a pitch shift for singing, and how much of the
-	voice's accent, melody and cadence to use for speech."""
+	Voice Changer v2 takes a mode, a pitch shift for singing, and how much of the voice's
+	accent, melody and cadence to use for speech; v1 takes voice settings instead."""
 
 	# Translators: the tab in the ElevenLabs Tools dialog that changes the voice in a recording.
 	title = _("Voice changer")
@@ -1494,7 +1695,7 @@ class _VoiceChangerTab(_FileAudioTab):
 		self._modelIds = []
 		self._modelList = helper.addLabeledControl(_("&Model:"), wx.Choice, choices=[])
 		self._modelList.Disable()
-		self._modelList.Bind(wx.EVT_CHOICE, lambda evt: self._enableV2())
+		self._modelList.Bind(wx.EVT_CHOICE, lambda evt: self._enableOptions())
 		saved = _settings.get("voiceChanger") or {}
 		# Translators: checkbox that removes background noise from the recording before its voice is changed.
 		self._denoiseCheck = helper.addItem(wx.CheckBox(self, label=_("&Remove background noise")))
@@ -1511,7 +1712,7 @@ class _VoiceChangerTab(_FileAudioTab):
 			],
 		)
 		self._modeList.SetSelection(1 if saved.get("mode") == "singing" else 0)
-		self._modeList.Bind(wx.EVT_CHOICE, lambda evt: self._enableV2())
+		self._modeList.Bind(wx.EVT_CHOICE, lambda evt: self._enableOptions())
 		self._pitchSpin = helper.addLabeledControl(
 			# Translators: label of how many semitones Voice Changer v2 moves singing up or down.
 			_("Pi&tch shift in semitones:"),
@@ -1536,11 +1737,14 @@ class _VoiceChangerTab(_FileAudioTab):
 		self._melodySpin = self._addPercent(_("Mel&ody strength in percent:"), saved.get("melodyStrength"))
 		# Translators: label of how much of the voice's speaking rate and pauses Voice Changer v2 uses, from 0 to 100.
 		self._cadenceSpin = self._addPercent(_("&Cadence strength in percent:"), saved.get("cadenceStrength"))
+		self._voiceSettings = _VoiceSettings(
+			self, saved.get("voiceSettings") or {}, VOICE_CHANGER_V1_SETTINGS
+		)
 		# Translators: button that sends the recording to ElevenLabs to change its voice.
 		self._addJobControls(_("C&hange voice"))
 		self._addAudioResult()
 		self._runButton.Disable()
-		self._enableV2()
+		self._enableOptions()
 		self._setStatus(_("Loading voices..."), speak=False)
 		self.account.whenLoaded(self._onAccount)
 
@@ -1551,14 +1755,15 @@ class _VoiceChangerTab(_FileAudioTab):
 		selection = self._modelList.GetSelection()
 		return self._modelIds[selection] if 0 <= selection < len(self._modelIds) else None
 
-	def _enableV2(self):
-		"""Enables the settings the chosen model and mode take; v1 refuses them all."""
+	def _enableOptions(self):
+		"""Enables the settings the chosen model and mode take."""
 		v2 = _isVoiceChangerV2(self._model())
 		singing = self._modeList.GetSelection() == 1
 		self._modeList.Enable(v2)
 		self._pitchSpin.Enable(v2 and singing)
 		for control in (self._accentList, self._accentSpin, self._melodySpin, self._cadenceSpin):
 			control.Enable(v2 and not singing)
+		self._voiceSettings.enable(VOICE_CHANGER_V1_SETTINGS if self._model() and not v2 else ())
 
 	def _onAccount(self, account):
 		if not self:
@@ -1579,7 +1784,7 @@ class _VoiceChangerTab(_FileAudioTab):
 			)
 		self._modelList.SetSelection(self._modelIds.index(model) if model in self._modelIds else 0)
 		self._modelList.Enable()
-		self._enableV2()
+		self._enableOptions()
 		self._runButton.Enable()
 		self._setStatus("", speak=False)
 
@@ -1595,6 +1800,7 @@ class _VoiceChangerTab(_FileAudioTab):
 			"accentStrength": self._accentSpin.GetValue(),
 			"melodyStrength": self._melodySpin.GetValue(),
 			"cadenceStrength": self._cadenceSpin.GetValue(),
+			"voiceSettings": self._voiceSettings.options(),
 		}
 		with _settings.editing() as settings:
 			settings["voiceChanger"] = options
@@ -1615,6 +1821,9 @@ class _VoiceChangerTab(_FileAudioTab):
 				):
 					if options[key]:
 						fields.append((field, options[key] / 100))
+		voiceSettings = self._voiceSettings.values(options["model"])
+		if voiceSettings:
+			fields.append(("voice_settings", json.dumps(voiceSettings)))
 		return f"/v1/speech-to-speech/{options['voice']}", fields
 
 
@@ -1662,6 +1871,14 @@ class _SoundEffectsTab(_AudioToolTab):
 		# Translators: checkbox that makes a sound effect that can be repeated without a gap.
 		self._loopCheck = helper.addItem(wx.CheckBox(self, label=_("L&oop seamlessly")))
 		self._loopCheck.SetValue(bool(saved.get("loop", False)))
+		self._influence = helper.addLabeledControl(
+			# Translators: label of how closely a sound effect follows its description, from 0 to 100.
+			_("How closely to &follow the description, in percent:"),
+			wx.SpinCtrl,
+			min=0,
+			max=100,
+			initial=int(saved.get("influence", SOUND_EFFECT_INFLUENCE)),
+		)
 		self._modelIds = [modelId for modelId, name in SOUND_EFFECT_MODELS]
 		self._modelList = helper.addLabeledControl(
 			_("&Model:"), wx.Choice, choices=[name for modelId, name in SOUND_EFFECT_MODELS]
@@ -1682,6 +1899,7 @@ class _SoundEffectsTab(_AudioToolTab):
 		options = {
 			"length": self._length.GetValue(),
 			"loop": self._loopCheck.GetValue(),
+			"influence": self._influence.GetValue(),
 			"model": self._modelIds[self._modelList.GetSelection()],
 		}
 		with _settings.editing() as settings:
@@ -1692,6 +1910,8 @@ class _SoundEffectsTab(_AudioToolTab):
 			payload["duration_seconds"] = options["length"]
 		if options["loop"]:
 			payload["loop"] = True
+		if options["influence"] != SOUND_EFFECT_INFLUENCE:
+			payload["prompt_influence"] = options["influence"] / 100
 
 		def job(key, cancel, report):
 			def request(outputFormat):
@@ -1722,24 +1942,21 @@ class _DubbingTab(_AudioToolTab):
 	title = _("Dubbing")
 
 	def makeControls(self):
-		from synthDrivers.elevenlabs import LANGUAGES, _languageName
-
 		helper = self.helper
 		saved = _settings.get("dubbing") or {}
 		self._source = self._addFileBox(_("Audio or video &file, or a link to one:"))
-		languages = sorted(
-			((langId, _languageName(langId, name)) for langId, name in LANGUAGES.items() if langId != "auto"),
-			key=lambda item: item[1].lower(),
-		)
-		self._sourceIds = ["auto"] + [langId for langId, name in languages]
+		languages = _languages()
+		self._sourceIds = [langId for langId, name in languages]
 		self._sourceList = helper.addLabeledControl(
 			# Translators: label of the box choosing the language spoken in the file to dub.
 			_("S&ource language:"),
 			wx.Choice,
-			choices=[_languageName("auto", LANGUAGES["auto"])] + [name for langId, name in languages],
+			choices=[name for langId, name in languages],
 		)
 		source = saved.get("source")
 		self._sourceList.SetSelection(self._sourceIds.index(source) if source in self._sourceIds else 0)
+		# A target has to be chosen, so automatic, which is first, is left out.
+		del languages[0]
 		self._targetIds = [langId for langId, name in languages]
 		self._targetList = helper.addLabeledControl(
 			# Translators: label of the box choosing the language to dub the file into.
@@ -1750,6 +1967,24 @@ class _DubbingTab(_AudioToolTab):
 		# NVDA's own language, until another is chosen.
 		target = saved.get("target") or languageHandler.getLanguage().split("_")[0]
 		self._targetList.SetSelection(self._targetIds.index(target) if target in self._targetIds else 0)
+		self._modelIds = [modelId for modelId, name in DUBBING_MODELS]
+		self._modelList = helper.addLabeledControl(
+			_("&Model:"), wx.Choice, choices=[name for modelId, name in DUBBING_MODELS]
+		)
+		model = saved.get("model")
+		self._modelList.SetSelection(self._modelIds.index(model) if model in self._modelIds else 0)
+		self._modelList.Bind(wx.EVT_CHOICE, lambda evt: self._enableOptions())
+		self._similarity = helper.addLabeledControl(
+			# Translators: label of how much the voices in a dub sound like the original speakers.
+			_("Speake&r similarity, from 0 to 10:"),
+			wx.SpinCtrl,
+			min=0,
+			max=10,
+			initial=int(saved.get("similarity", DUBBING_SIMILARITY)),
+		)
+		self._termsBox = helper.addLabeledControl(_("Words to l&isten for, separated by commas:"), wx.TextCtrl)
+		self._termsBox.SetValue(saved.get("terms") or "")
+		self._enableOptions()
 		# The language of the last dub, for the name it's saved under.
 		self._target = self._targetIds[self._targetList.GetSelection()]
 		# Translators: button that sends the file or link to ElevenLabs to be dubbed.
@@ -1761,6 +1996,10 @@ class _DubbingTab(_AudioToolTab):
 		self._subtitlesButton.Bind(wx.EVT_BUTTON, self._onSaveSubtitles)
 		self._subtitlesPath = None
 		self._subtitlesButton.Disable()
+
+	def _enableOptions(self):
+		# Only v2 and later take how similar the speakers are.
+		self._similarity.Enable(self._modelIds[self._modelList.GetSelection()] != "dubbing_v1")
 
 	def defaultName(self):
 		# Named after the file and the language, without overwriting the file.
@@ -1778,14 +2017,22 @@ class _DubbingTab(_AudioToolTab):
 		options = {
 			"source": self._sourceIds[self._sourceList.GetSelection()],
 			"target": self._targetIds[self._targetList.GetSelection()],
+			"model": self._modelIds[self._modelList.GetSelection()],
+			"similarity": self._similarity.GetValue(),
+			"terms": self._termsBox.GetValue().strip(),
 		}
 		with _settings.editing() as settings:
 			settings["dubbing"] = options
 		self._target = options["target"]
-		# The first language target comes with the project.
-		fields = [("target_language", options["target"])]
+		fields = [("model_id", options["model"])]
+		similarity = options["similarity"] if self._similarity.IsEnabled() else DUBBING_SIMILARITY
+		# The project can make its first language target itself, but only with the usual similarity.
+		withProject = similarity == DUBBING_SIMILARITY
+		if withProject:
+			fields.append(("target_language", options["target"]))
 		if options["source"] != "auto":
 			fields.append(("source_language", options["source"]))
+		fields.extend(("keyterms", term) for term in _terms(options["terms"]))
 		files = []
 		if isLink:
 			fields.append(("source_url", source))
@@ -1796,6 +2043,12 @@ class _DubbingTab(_AudioToolTab):
 			project = _api.postForm("/v1/dubbing/project", key, cancel, fields, files, self.uploadProgress(report))
 			projectId = project["project_id"]
 			log.info(f"ElevenLabs: dubbing project {projectId} created")
+			if not withProject:
+				target = _api.postJson(f"/v1/dubbing/project/{projectId}/language", key, cancel, {
+					"target_language": options["target"],
+					"voice_settings": {"cloning_strength": similarity},
+				})
+				project["language_ids"] = [target["language_id"]]
 			target = self._followDub(key, cancel, report, project)
 			outputs = target.get("outputs") or {}
 			if not outputs.get("lossless_audio"):
@@ -1925,7 +2178,15 @@ class ToolsDialog(wx.Dialog):
 		mainSizer.Add(self._notebook, proportion=1, flag=wx.EXPAND | wx.ALL, border=guiHelper.BORDER_FOR_DIALOGS)
 		buttons = self.CreateSeparatedButtonSizer(wx.CLOSE)
 		mainSizer.Add(buttons, flag=wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, border=guiHelper.BORDER_FOR_DIALOGS)
+		for tab in self._tabs():
+			tab.SetMinSize(wx.Size(-1, tab.GetSizer().GetMinSize().height))
 		self.SetSizerAndFit(mainSizer)
+		size = self.GetSize()
+		screenHeight = wx.GetClientDisplayRect().height
+		if size.height > screenHeight:
+			# The tabs scroll instead.
+			self.SetMinSize(wx.Size(size.width, -1))
+			self.SetSize(wx.Size(size.width, screenHeight))
 		self.SetEscapeId(wx.ID_CLOSE)
 		self.Bind(wx.EVT_BUTTON, self._onClose, id=wx.ID_CLOSE)
 		# Also Alt+F4 and the title bar's close button.

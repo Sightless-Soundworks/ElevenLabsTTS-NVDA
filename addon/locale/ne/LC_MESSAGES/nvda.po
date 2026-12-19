@@ -754,3 +754,43 @@ msgstr "फाइल तयार गर्दै..."
 #. Translators: shown when ElevenLabs couldn't dub a file; its reason follows.
 msgid "ElevenLabs could not dub the file."
 msgstr "ElevenLabs ले फाइल डब गर्न सकेन।"
+
+#. Translators: a choice for how numbers are written in a transcript, e.g. 42.
+msgid "Digits"
+msgstr "अङ्क"
+
+#. Translators: a choice for how numbers are written in a transcript, e.g. forty-two.
+msgid "Words"
+msgstr "शब्द"
+
+#. Translators: label of the box for the most speakers there can be in a file to transcribe.
+msgid "Number &of speakers, 0 for automatic:"
+msgstr "वक्ताहरूको &सङ्ख्या, स्वचालितका लागि 0:"
+
+#. Translators: checkbox that names speakers in the transcript by what they're called in the recording.
+msgid "Use the speakers' &names if they're said"
+msgstr "&वक्ताहरूको नाम भनिएमा प्रयोग गर्नुहोस्"
+
+#. Translators: label of the box choosing how numbers are written in a transcript.
+msgid "Write numbers &as:"
+msgstr "सङ्ख्याहरू यसरी &लेख्नुहोस्:"
+
+#. Translators: label of the box for names and terms ElevenLabs should recognize in a recording.
+msgid "Words to l&isten for, separated by commas:"
+msgstr "&ध्यान दिएर सुन्नुपर्ने शब्दहरू, अल्पविरामले छुट्याइएका:"
+
+#. Translators: checkbox for using a voice with the settings it has on the ElevenLabs website.
+msgid "Use the voice's own settin&gs"
+msgstr "आवाजकै आ&फ्नै सेटिङ प्रयोग गर्नुहोस्"
+
+#. Translators: label of the box for a voice's speed, where 100 is normal.
+msgid "Speed in percent"
+msgstr "गति प्रतिशतमा"
+
+#. Translators: label of how closely a sound effect follows its description, from 0 to 100.
+msgid "How closely to &follow the description, in percent:"
+msgstr "विवरणलाई &कति नजिकबाट पछ्याउने, प्रतिशतमा:"
+
+#. Translators: label of how much the voices in a dub sound like the original speakers.
+msgid "Speake&r similarity, from 0 to 10:"
+msgstr "&वक्ताहरूसँगको समानता, 0 देखि 10 सम्म:"

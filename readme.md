@@ -79,13 +79,15 @@ If Windows can't play a result inside NVDA, "Play" opens it in your default play
 
 The Speech to text tab writes down what is said in an audio or video file. Choose the file with "Browse...", or type its path or a link to it, such as a YouTube video, and press "Transcribe" or Enter. The language is detected by itself, but choosing it may make the transcript more accurate. "Mark speakers" puts each speaker's turn on a line of its own, such as "Speaker 1: ...", "Mark sounds such as laughter" adds sounds in brackets, and "Leave out filler words" drops words such as "um" and false starts. The choices are remembered for next time.
 
+With "Mark speakers" checked, you can also set the number of speakers, which is the most there can be, and use the speakers' names instead of their numbers where ElevenLabs can tell them from what is said. "Write numbers as" chooses between digits and words, with Scribe v3 only. Under "Words to listen for", enter names and terms ElevenLabs should recognize, separated by commas. ElevenLabs charges 20% extra for a transcript when you use this.
+
 Once the transcript is ready, NVDA moves to it, so you can read it with the arrow keys. Save it with "Save as...", as text or as subtitles in SRT format, or copy it with "Copy".
 
 ### Text to audio
 
 The Text to audio tab reads a text with one of your ElevenLabs voices and keeps it as an audio file, for example to listen to an article on your phone, or to use the voice in a video. Type or paste the text, or press "Open text file..." to fetch it from a file. Choose the voice and model, which start out as those in NVDA's voice settings, and press "Create audio". The number of characters is shown below the text, as that's what the credits are counted by.
 
-Voice tags work as they do in the synthesizer, so [voice="name"] switches voice in the middle of the text, [voice=random] switches to a random voice from the voice list, and [voice=""] goes back to the voice you chose. Audio tags work with the models that take them, Eleven v3 and v4. The voice's own settings on the ElevenLabs website are used, not those in NVDA's voice settings. A long text is sent in parts, and you hear which part is being read.
+Voice tags work as they do in the synthesizer, so [voice="name"] switches voice in the middle of the text, [voice=random] switches to a random voice from the voice list, and [voice=""] goes back to the voice you chose. Audio tags work with the models that take them, Eleven v3 and v4. The voice's own settings on the ElevenLabs website are used, not those in NVDA's voice settings, unless you uncheck "Use the voice's own settings" and choose the stability, clarity, style, speed and speaker boost yourself. You can also choose the language and the text normalization. Only what the chosen model takes is available. A long text is sent in parts, and you hear which part is being read.
 
 Once the audio is ready, press "Play" to listen to it, and again to stop, and "Save as..." to save it as a WAV file. WAV is used where your plan allows it, in the best quality it allows, otherwise MP3. The add-on remembers which works for each API key, and tries the best again if your plan changes.
 
@@ -104,7 +106,7 @@ Voice Changer v2 has more settings, which are only available when it's the chose
 * Melody strength in percent: how much of the voice's own intonation to use instead of the speaker's.
 * Cadence strength in percent: how much of the voice's own speaking rate and pauses to use instead of the speaker's. This can make the result longer or shorter.
 
-The accent, melody and cadence settings are for speech only, and the pitch shift for singing only. The tab remembers your choices for next time.
+The accent, melody and cadence settings are for speech only, and the pitch shift for singing only. With a v1 model, you can instead uncheck "Use the voice's own settings" and choose the stability, clarity, style and speaker boost. The tab remembers your choices for next time.
 
 ### Voice isolator
 
@@ -112,11 +114,13 @@ The Voice isolator tab takes the speech out of an audio or video file, leaving o
 
 ### Sound effects
 
-The Sound effects tab makes a sound from a description, such as "rain on a tin roof" or "a door creaking open in an old house". Type the description and press "Generate". ElevenLabs works out how long the sound should be, unless you set a length of up to 30 seconds. "Loop seamlessly" makes a sound that can be repeated without a gap, such as background noise. "Play" plays the sound and "Save as..." saves it as a WAV file where your plan allows it.
+The Sound effects tab makes a sound from a description, such as "rain on a tin roof" or "a door creaking open in an old house". Type the description and press "Generate". ElevenLabs works out how long the sound should be, unless you set a length of up to 30 seconds. "Loop seamlessly" makes a sound that can be repeated without a gap, such as background noise. "How closely to follow the description" starts at 30 percent; a higher number gives a sound closer to the description, but less variation between tries. "Play" plays the sound and "Save as..." saves it as a WAV file where your plan allows it.
 
 ### Dubbing
 
 The Dubbing tab translates the speech in an audio or video file into another language, spoken in the original speakers' voices. Choose the file, or type a link to it, the language spoken in it, which can be detected by itself, and the language to dub it into, which starts out as NVDA's. Then press "Dub".
+
+You can also choose the dubbing model, how much the voices should sound like the original speakers, from 0 to 10, with Dubbing v2 and later, and names and terms to listen for, separated by commas. ElevenLabs works out the number of speakers itself: its current dubbing API has no setting for it.
 
 ElevenLabs makes a dubbing project of the file, and the tab follows it, so you hear when the file is being prepared and when it is being dubbed. This can take several minutes for a long file. Once it's done, "Play" plays the dubbed audio, and "Save as..." saves it as a FLAC file, which loses no quality, as ElevenLabs doesn't offer dubs as WAV. "Save subtitles..." saves the translated lines as WebVTT subtitles, timed to the speech. ElevenLabs doesn't send a dubbed video, so to dub a video, put the audio and the subtitles together with the video in a video editor.
 

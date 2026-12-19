@@ -756,3 +756,43 @@ msgstr "ဖိုင်ကို ပြင်ဆင်နေသည်..."
 #. Translators: shown when ElevenLabs couldn't dub a file; its reason follows.
 msgid "ElevenLabs could not dub the file."
 msgstr "ElevenLabs က ဖိုင်ကို အသံသွင်း၍ မရပါ။"
+
+#. Translators: a choice for how numbers are written in a transcript, e.g. 42.
+msgid "Digits"
+msgstr "ဂဏန်းများ"
+
+#. Translators: a choice for how numbers are written in a transcript, e.g. forty-two.
+msgid "Words"
+msgstr "စကားလုံးများ"
+
+#. Translators: label of the box for the most speakers there can be in a file to transcribe.
+msgid "Number &of speakers, 0 for automatic:"
+msgstr "ပြောသူ အရေအ&တွက်၊ အလိုအလျောက်အတွက် 0:"
+
+#. Translators: checkbox that names speakers in the transcript by what they're called in the recording.
+msgid "Use the speakers' &names if they're said"
+msgstr "&ပြောသူများ၏ အမည်ကို ပြောဆိုပါက အသုံးပြုရန်"
+
+#. Translators: label of the box choosing how numbers are written in a transcript.
+msgid "Write numbers &as:"
+msgstr "ကိန်းဂ&ဏန်းများကို ရေးသားပုံ:"
+
+#. Translators: label of the box for names and terms ElevenLabs should recognize in a recording.
+msgid "Words to l&isten for, separated by commas:"
+msgstr "အာရုံစိုက် နားထောင်ရမည့် စကားလုံးများ၊ ကော်မာဖြင့် &ခြားပါ:"
+
+#. Translators: checkbox for using a voice with the settings it has on the ElevenLabs website.
+msgid "Use the voice's own settin&gs"
+msgstr "အသံ၏ &ကိုယ်ပိုင် ဆက်တင်များကို အသုံးပြုရန်"
+
+#. Translators: label of the box for a voice's speed, where 100 is normal.
+msgid "Speed in percent"
+msgstr "အမြန်နှုန်း ရာခိုင်နှုန်း"
+
+#. Translators: label of how closely a sound effect follows its description, from 0 to 100.
+msgid "How closely to &follow the description, in percent:"
+msgstr "ဖော်ပြချက်ကို မည်မျှ &တိကျစွာ လိုက်နာမည်၊ ရာခိုင်နှုန်း:"
+
+#. Translators: label of how much the voices in a dub sound like the original speakers.
+msgid "Speake&r similarity, from 0 to 10:"
+msgstr "ပြောသူများနှင့် &တူညီမှု၊ 0 မှ 10 အထိ:"

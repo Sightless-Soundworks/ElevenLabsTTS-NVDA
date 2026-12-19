@@ -752,3 +752,43 @@ msgstr "กำลังเตรียมไฟล์..."
 #. Translators: shown when ElevenLabs couldn't dub a file; its reason follows.
 msgid "ElevenLabs could not dub the file."
 msgstr "ElevenLabs ไม่สามารถพากย์ไฟล์ได้"
+
+#. Translators: a choice for how numbers are written in a transcript, e.g. 42.
+msgid "Digits"
+msgstr "ตัวเลข"
+
+#. Translators: a choice for how numbers are written in a transcript, e.g. forty-two.
+msgid "Words"
+msgstr "คำ"
+
+#. Translators: label of the box for the most speakers there can be in a file to transcribe.
+msgid "Number &of speakers, 0 for automatic:"
+msgstr "จำนวนผู้พูด 0 คืออัตโนมัติ (&O):"
+
+#. Translators: checkbox that names speakers in the transcript by what they're called in the recording.
+msgid "Use the speakers' &names if they're said"
+msgstr "ใช้ชื่อผู้พูดหากมีการเอ่ยถึง (&N)"
+
+#. Translators: label of the box choosing how numbers are written in a transcript.
+msgid "Write numbers &as:"
+msgstr "เขียนจำนวนเป็น (&A):"
+
+#. Translators: label of the box for names and terms ElevenLabs should recognize in a recording.
+msgid "Words to l&isten for, separated by commas:"
+msgstr "คำที่ต้องตั้งใจฟัง คั่นด้วยจุลภาค (&I):"
+
+#. Translators: checkbox for using a voice with the settings it has on the ElevenLabs website.
+msgid "Use the voice's own settin&gs"
+msgstr "ใช้การตั้งค่าของเสียงนั้นเอง (&G)"
+
+#. Translators: label of the box for a voice's speed, where 100 is normal.
+msgid "Speed in percent"
+msgstr "ความเร็วเป็นเปอร์เซ็นต์"
+
+#. Translators: label of how closely a sound effect follows its description, from 0 to 100.
+msgid "How closely to &follow the description, in percent:"
+msgstr "ทำตามคำอธิบายใกล้เคียงเพียงใด เป็นเปอร์เซ็นต์ (&F):"
+
+#. Translators: label of how much the voices in a dub sound like the original speakers.
+msgid "Speake&r similarity, from 0 to 10:"
+msgstr "ความคล้ายกับผู้พูด ตั้งแต่ 0 ถึง 10 (&R):"
