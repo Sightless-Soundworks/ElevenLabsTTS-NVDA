@@ -435,9 +435,9 @@ msgstr "No s'ha puesto alzar o fichero. Veye o rechistro de NVDA pa mas detalles
 msgid "Speech to text"
 msgstr "Voz a texto"
 
-#. Translators: label of the box for the file or link to transcribe.
-msgid "Audio or video &file, or a link to one:"
-msgstr "&Fichero d'audio u video, u un vinclo ta ell:"
+#. Translators: label of the box for the files or links to transcribe or dub.
+msgid "Audio or video &files, or links to them, one per line:"
+msgstr "&Fichers d'audio u video, u vinclos ta ells, un por linia:"
 
 #. Translators: label of the box choosing a tool's model.
 msgid "&Model:"
@@ -591,9 +591,9 @@ msgstr "No s'ha puesto reproducir l'audio. Veye o rechistro de NVDA pa mas detal
 msgid "Voice changer"
 msgstr "Cambiador de voz"
 
-#. Translators: label of the box for the audio file a tool sends to ElevenLabs.
-msgid "Audio &file:"
-msgstr "&Fichero d'audio:"
+#. Translators: label of the box for the audio files a tool sends to ElevenLabs.
+msgid "Audio &files, one per line:"
+msgstr "&Fichers d'audio, un por linia:"
 
 #. Translators: checkbox that removes background noise from the recording before its voice is changed.
 msgid "&Remove background noise"
@@ -679,9 +679,9 @@ msgstr "Intensidat d'a &cadencia en porcentache:"
 msgid "Voice isolator"
 msgstr "Aislador de voz"
 
-#. Translators: label of the box for the audio or video file to take the speech from.
-msgid "Audio or video &file:"
-msgstr "&Fichero d'audio u video:"
+#. Translators: label of the box for the audio or video files to take the speech from.
+msgid "Audio or video &files, one per line:"
+msgstr "&Fichers d'audio u video, un por linia:"
 
 #. Translators: button that sends the file to ElevenLabs to take the speech out of it.
 msgid "&Isolate voice"
@@ -802,3 +802,35 @@ msgstr "No i hai prous creditos en a tuya cuenta d'ElevenLabs ta procesar este f
 #. Translators: shown when the account has too few credits for a text or a sound effect; ElevenLabs' explanation follows.
 msgid "There aren't enough credits on your ElevenLabs account for this. Add more, or wait a moment if automatic top-up is on, and try again."
 msgstr "No i hai prous creditos en a tuya cuenta d'ElevenLabs ta isto. Anyade-ne mas, u aspera un momento si a recarga automatica ye activada, y torna a intentar-lo."
+
+#. Translators: shown before a list of the lines in the file box that aren't files, or links if allowed.
+msgid "These can't be used:"
+msgstr "Istos no se pueden usar:"
+
+#. Translators: label of the list choosing which of several results to play, read or save.
+msgid "Res&ults:"
+msgstr "Re&sultaus:"
+
+#. Translators: button that saves all of a tool's results in a folder.
+msgid "Sav&e all..."
+msgstr "Alzar-&lo tot..."
+
+#. Translators: asked when a tool is started again while results of several files aren't saved.
+msgid "Some results haven't been saved and will be replaced. Continue?"
+msgstr "Bels resultaus no s'han alzau y serán reemplazaus. Continar?"
+
+#. Translators: shown and spoken as each of several files is started, e.g. "2 of 5: interview.mp3".
+msgid "{number} of {total}: {name}"
+msgstr "{number} de {total}: {name}"
+
+#. Translators: shown when some of several files failed or weren't tried; the reasons follow.
+msgid "Done: {done} of {total}. The rest are still listed, so you can try them again."
+msgstr "Feitos: {done} de {total}. A resta encara ye en a lista, asinas que puetz tornar a intentar-lo."
+
+#. Translators: title of the dialog choosing the folder to save all results in.
+msgid "Choose a folder for the results"
+msgstr "Triga una carpeta ta os resultaus"
+
+#. Translators: label of the list choosing which of several opened text files to show.
+msgid "Text f&ile:"
+msgstr "&Fichero de texto:"

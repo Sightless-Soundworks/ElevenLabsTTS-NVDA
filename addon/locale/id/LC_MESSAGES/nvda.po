@@ -435,9 +435,9 @@ msgstr "Berkas tidak dapat disimpan. Lihat log NVDA untuk detailnya."
 msgid "Speech to text"
 msgstr "Ucapan ke teks"
 
-#. Translators: label of the box for the file or link to transcribe.
-msgid "Audio or video &file, or a link to one:"
-msgstr "&Berkas audio atau video, atau tautan ke sana:"
+#. Translators: label of the box for the files or links to transcribe or dub.
+msgid "Audio or video &files, or links to them, one per line:"
+msgstr "&Berkas audio atau video, atau tautan ke sana, satu per baris:"
 
 #. Translators: label of the box choosing a tool's model.
 msgid "&Model:"
@@ -591,9 +591,9 @@ msgstr "Audio tidak dapat diputar. Lihat log NVDA untuk detailnya."
 msgid "Voice changer"
 msgstr "Pengubah suara"
 
-#. Translators: label of the box for the audio file a tool sends to ElevenLabs.
-msgid "Audio &file:"
-msgstr "&Berkas audio:"
+#. Translators: label of the box for the audio files a tool sends to ElevenLabs.
+msgid "Audio &files, one per line:"
+msgstr "&Berkas audio, satu per baris:"
 
 #. Translators: checkbox that removes background noise from the recording before its voice is changed.
 msgid "&Remove background noise"
@@ -679,9 +679,9 @@ msgstr "Kekuata&n kadensi dalam persen:"
 msgid "Voice isolator"
 msgstr "Pemisah suara"
 
-#. Translators: label of the box for the audio or video file to take the speech from.
-msgid "Audio or video &file:"
-msgstr "&Berkas audio atau video:"
+#. Translators: label of the box for the audio or video files to take the speech from.
+msgid "Audio or video &files, one per line:"
+msgstr "&Berkas audio atau video, satu per baris:"
 
 #. Translators: button that sends the file to ElevenLabs to take the speech out of it.
 msgid "&Isolate voice"
@@ -802,3 +802,35 @@ msgstr "Kredit di akun ElevenLabs Anda tidak cukup untuk memproses berkas ini. T
 #. Translators: shown when the account has too few credits for a text or a sound effect; ElevenLabs' explanation follows.
 msgid "There aren't enough credits on your ElevenLabs account for this. Add more, or wait a moment if automatic top-up is on, and try again."
 msgstr "Kredit di akun ElevenLabs Anda tidak cukup untuk ini. Tambahkan kredit, atau tunggu sebentar jika isi ulang otomatis aktif, lalu coba lagi."
+
+#. Translators: shown before a list of the lines in the file box that aren't files, or links if allowed.
+msgid "These can't be used:"
+msgstr "Ini tidak dapat digunakan:"
+
+#. Translators: label of the list choosing which of several results to play, read or save.
+msgid "Res&ults:"
+msgstr "Hasi&l:"
+
+#. Translators: button that saves all of a tool's results in a folder.
+msgid "Sav&e all..."
+msgstr "Simpan s&emua..."
+
+#. Translators: asked when a tool is started again while results of several files aren't saved.
+msgid "Some results haven't been saved and will be replaced. Continue?"
+msgstr "Beberapa hasil belum disimpan dan akan diganti. Lanjutkan?"
+
+#. Translators: shown and spoken as each of several files is started, e.g. "2 of 5: interview.mp3".
+msgid "{number} of {total}: {name}"
+msgstr "{number} dari {total}: {name}"
+
+#. Translators: shown when some of several files failed or weren't tried; the reasons follow.
+msgid "Done: {done} of {total}. The rest are still listed, so you can try them again."
+msgstr "Selesai: {done} dari {total}. Sisanya masih ada dalam daftar, jadi Anda dapat mencobanya lagi."
+
+#. Translators: title of the dialog choosing the folder to save all results in.
+msgid "Choose a folder for the results"
+msgstr "Pilih folder untuk hasilnya"
+
+#. Translators: label of the list choosing which of several opened text files to show.
+msgid "Text f&ile:"
+msgstr "&Berkas teks:"

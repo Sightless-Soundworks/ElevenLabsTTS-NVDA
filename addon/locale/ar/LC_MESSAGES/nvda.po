@@ -435,9 +435,9 @@ msgstr "تعذر حفظ الملف. راجع سجل NVDA لمزيد من الت�
 msgid "Speech to text"
 msgstr "تحويل الكلام إلى نص"
 
-#. Translators: label of the box for the file or link to transcribe.
-msgid "Audio or video &file, or a link to one:"
-msgstr "&ملف صوت أو فيديو، أو رابط إليه:"
+#. Translators: label of the box for the files or links to transcribe or dub.
+msgid "Audio or video &files, or links to them, one per line:"
+msgstr "&ملفات صوت أو فيديو، أو روابط إليها، واحد في كل سطر:"
 
 #. Translators: label of the box choosing a tool's model.
 msgid "&Model:"
@@ -591,9 +591,9 @@ msgstr "تعذر تشغيل الصوتيات. راجع سجل NVDA لمزيد م
 msgid "Voice changer"
 msgstr "مغير الصوت"
 
-#. Translators: label of the box for the audio file a tool sends to ElevenLabs.
-msgid "Audio &file:"
-msgstr "&ملف صوتي:"
+#. Translators: label of the box for the audio files a tool sends to ElevenLabs.
+msgid "Audio &files, one per line:"
+msgstr "&ملفات صوتية، واحد في كل سطر:"
 
 #. Translators: checkbox that removes background noise from the recording before its voice is changed.
 msgid "&Remove background noise"
@@ -679,9 +679,9 @@ msgstr "قو&ة الإيقاع بالنسبة المئوية:"
 msgid "Voice isolator"
 msgstr "عازل الصوت"
 
-#. Translators: label of the box for the audio or video file to take the speech from.
-msgid "Audio or video &file:"
-msgstr "&ملف صوت أو فيديو:"
+#. Translators: label of the box for the audio or video files to take the speech from.
+msgid "Audio or video &files, one per line:"
+msgstr "&ملفات صوت أو فيديو، واحد في كل سطر:"
 
 #. Translators: button that sends the file to ElevenLabs to take the speech out of it.
 msgid "&Isolate voice"
@@ -802,3 +802,35 @@ msgstr "لا توجد أرصدة كافية في حسابك على ElevenLabs ل
 #. Translators: shown when the account has too few credits for a text or a sound effect; ElevenLabs' explanation follows.
 msgid "There aren't enough credits on your ElevenLabs account for this. Add more, or wait a moment if automatic top-up is on, and try again."
 msgstr "لا توجد أرصدة كافية في حسابك على ElevenLabs لهذا. أضف المزيد، أو انتظر قليلًا إذا كانت إعادة الشحن التلقائية مفعّلة، ثم حاول مرة أخرى."
+
+#. Translators: shown before a list of the lines in the file box that aren't files, or links if allowed.
+msgid "These can't be used:"
+msgstr "لا يمكن استخدام ما يلي:"
+
+#. Translators: label of the list choosing which of several results to play, read or save.
+msgid "Res&ults:"
+msgstr "النتا&ئج:"
+
+#. Translators: button that saves all of a tool's results in a folder.
+msgid "Sav&e all..."
+msgstr "حفظ ال&كل..."
+
+#. Translators: asked when a tool is started again while results of several files aren't saved.
+msgid "Some results haven't been saved and will be replaced. Continue?"
+msgstr "لم تُحفظ بعض النتائج وسيتم استبدالها. هل تريد المتابعة؟"
+
+#. Translators: shown and spoken as each of several files is started, e.g. "2 of 5: interview.mp3".
+msgid "{number} of {total}: {name}"
+msgstr "{number} من {total}: {name}"
+
+#. Translators: shown when some of several files failed or weren't tried; the reasons follow.
+msgid "Done: {done} of {total}. The rest are still listed, so you can try them again."
+msgstr "اكتمل: {done} من {total}. لا يزال الباقي في القائمة، ويمكنك المحاولة مرة أخرى."
+
+#. Translators: title of the dialog choosing the folder to save all results in.
+msgid "Choose a folder for the results"
+msgstr "اختر مجلدًا للنتائج"
+
+#. Translators: label of the list choosing which of several opened text files to show.
+msgid "Text f&ile:"
+msgstr "&ملف نصي:"

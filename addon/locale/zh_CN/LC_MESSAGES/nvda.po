@@ -431,9 +431,9 @@ msgstr "无法保存文件。详情请查看 NVDA 日志。"
 msgid "Speech to text"
 msgstr "语音转文字"
 
-#. Translators: label of the box for the file or link to transcribe.
-msgid "Audio or video &file, or a link to one:"
-msgstr "音频或视频文件，或其链接(&F):"
+#. Translators: label of the box for the files or links to transcribe or dub.
+msgid "Audio or video &files, or links to them, one per line:"
+msgstr "音频或视频文件，或其链接，每行一个(&F):"
 
 #. Translators: label of the box choosing a tool's model.
 msgid "&Model:"
@@ -587,9 +587,9 @@ msgstr "无法播放音频。详情请查看 NVDA 日志。"
 msgid "Voice changer"
 msgstr "变声器"
 
-#. Translators: label of the box for the audio file a tool sends to ElevenLabs.
-msgid "Audio &file:"
-msgstr "音频文件(&F):"
+#. Translators: label of the box for the audio files a tool sends to ElevenLabs.
+msgid "Audio &files, one per line:"
+msgstr "音频文件，每行一个(&F):"
 
 #. Translators: checkbox that removes background noise from the recording before its voice is changed.
 msgid "&Remove background noise"
@@ -675,9 +675,9 @@ msgstr "节奏强度(百分比)(&C):"
 msgid "Voice isolator"
 msgstr "人声分离"
 
-#. Translators: label of the box for the audio or video file to take the speech from.
-msgid "Audio or video &file:"
-msgstr "音频或视频文件(&F):"
+#. Translators: label of the box for the audio or video files to take the speech from.
+msgid "Audio or video &files, one per line:"
+msgstr "音频或视频文件，每行一个(&F):"
 
 #. Translators: button that sends the file to ElevenLabs to take the speech out of it.
 msgid "&Isolate voice"
@@ -798,3 +798,35 @@ msgstr "您的 ElevenLabs 账户额度不足，无法处理此文件。请增加
 #. Translators: shown when the account has too few credits for a text or a sound effect; ElevenLabs' explanation follows.
 msgid "There aren't enough credits on your ElevenLabs account for this. Add more, or wait a moment if automatic top-up is on, and try again."
 msgstr "您的 ElevenLabs 账户额度不足，无法执行此操作。请增加额度，或者如果已开启自动充值，请稍等片刻，然后重试。"
+
+#. Translators: shown before a list of the lines in the file box that aren't files, or links if allowed.
+msgid "These can't be used:"
+msgstr "以下内容无法使用:"
+
+#. Translators: label of the list choosing which of several results to play, read or save.
+msgid "Res&ults:"
+msgstr "结果(&U):"
+
+#. Translators: button that saves all of a tool's results in a folder.
+msgid "Sav&e all..."
+msgstr "全部保存(&E)..."
+
+#. Translators: asked when a tool is started again while results of several files aren't saved.
+msgid "Some results haven't been saved and will be replaced. Continue?"
+msgstr "有些结果尚未保存，将被替换。要继续吗?"
+
+#. Translators: shown and spoken as each of several files is started, e.g. "2 of 5: interview.mp3".
+msgid "{number} of {total}: {name}"
+msgstr "第 {number} 个，共 {total} 个: {name}"
+
+#. Translators: shown when some of several files failed or weren't tried; the reasons follow.
+msgid "Done: {done} of {total}. The rest are still listed, so you can try them again."
+msgstr "已完成: {done} 个，共 {total} 个。其余的仍在列表中，您可以重试。"
+
+#. Translators: title of the dialog choosing the folder to save all results in.
+msgid "Choose a folder for the results"
+msgstr "选择保存结果的文件夹"
+
+#. Translators: label of the list choosing which of several opened text files to show.
+msgid "Text f&ile:"
+msgstr "文本文件(&I):"

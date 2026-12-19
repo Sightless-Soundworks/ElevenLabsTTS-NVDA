@@ -433,9 +433,9 @@ msgstr "មិនអាចរក្សាទុកឯកសារបានទេ
 msgid "Speech to text"
 msgstr "សំនៀងទៅជាអត្ថបទ"
 
-#. Translators: label of the box for the file or link to transcribe.
-msgid "Audio or video &file, or a link to one:"
-msgstr "ឯកសារសំឡេង ឬវីដេអូ ឬតំណទៅវា (&F):"
+#. Translators: label of the box for the files or links to transcribe or dub.
+msgid "Audio or video &files, or links to them, one per line:"
+msgstr "ឯកសារសំឡេង ឬវីដេអូ ឬតំណទៅពួកវា មួយក្នុងមួយបន្ទាត់ (&F):"
 
 #. Translators: label of the box choosing a tool's model.
 msgid "&Model:"
@@ -589,9 +589,9 @@ msgstr "មិនអាចចាក់សំឡេងបានទេ។ សូ�
 msgid "Voice changer"
 msgstr "កម្មវិធីប្ដូរសំឡេង"
 
-#. Translators: label of the box for the audio file a tool sends to ElevenLabs.
-msgid "Audio &file:"
-msgstr "ឯកសារសំឡេង (&F):"
+#. Translators: label of the box for the audio files a tool sends to ElevenLabs.
+msgid "Audio &files, one per line:"
+msgstr "ឯកសារសំឡេង មួយក្នុងមួយបន្ទាត់ (&F):"
 
 #. Translators: checkbox that removes background noise from the recording before its voice is changed.
 msgid "&Remove background noise"
@@ -677,9 +677,9 @@ msgstr "កម្លាំងចង្វាក់ជាភាគរយ (&C):"
 msgid "Voice isolator"
 msgstr "ឧបករណ៍ញែកសំឡេង"
 
-#. Translators: label of the box for the audio or video file to take the speech from.
-msgid "Audio or video &file:"
-msgstr "ឯកសារសំឡេង ឬវីដេអូ (&F):"
+#. Translators: label of the box for the audio or video files to take the speech from.
+msgid "Audio or video &files, one per line:"
+msgstr "ឯកសារសំឡេង ឬវីដេអូ មួយក្នុងមួយបន្ទាត់ (&F):"
 
 #. Translators: button that sends the file to ElevenLabs to take the speech out of it.
 msgid "&Isolate voice"
@@ -800,3 +800,35 @@ msgstr "មិនមានក្រេឌីតគ្រប់គ្រាន់
 #. Translators: shown when the account has too few credits for a text or a sound effect; ElevenLabs' explanation follows.
 msgid "There aren't enough credits on your ElevenLabs account for this. Add more, or wait a moment if automatic top-up is on, and try again."
 msgstr "មិនមានក្រេឌីតគ្រប់គ្រាន់នៅក្នុងគណនី ElevenLabs របស់អ្នកសម្រាប់ការនេះទេ។ សូមបន្ថែមទៀត ឬរង់ចាំបន្តិចប្រសិនបើការបញ្ចូលទឹកប្រាក់ស្វ័យប្រវត្តិត្រូវបានបើក ហើយព្យាយាមម្តងទៀត។"
+
+#. Translators: shown before a list of the lines in the file box that aren't files, or links if allowed.
+msgid "These can't be used:"
+msgstr "ទាំងនេះមិនអាចប្រើបានទេ:"
+
+#. Translators: label of the list choosing which of several results to play, read or save.
+msgid "Res&ults:"
+msgstr "លទ្ធផល (&U):"
+
+#. Translators: button that saves all of a tool's results in a folder.
+msgid "Sav&e all..."
+msgstr "រក្សាទុកទាំងអស់ (&E)..."
+
+#. Translators: asked when a tool is started again while results of several files aren't saved.
+msgid "Some results haven't been saved and will be replaced. Continue?"
+msgstr "លទ្ធផលខ្លះមិនទាន់បានរក្សាទុកទេ ហើយនឹងត្រូវបានជំនួស។ បន្តទេ?"
+
+#. Translators: shown and spoken as each of several files is started, e.g. "2 of 5: interview.mp3".
+msgid "{number} of {total}: {name}"
+msgstr "{number} នៃ {total}: {name}"
+
+#. Translators: shown when some of several files failed or weren't tried; the reasons follow.
+msgid "Done: {done} of {total}. The rest are still listed, so you can try them again."
+msgstr "រួចរាល់: {done} នៃ {total}។ នៅសល់ទៀតនៅតែមានក្នុងបញ្ជី ដូច្នេះអ្នកអាចព្យាយាមម្តងទៀត។"
+
+#. Translators: title of the dialog choosing the folder to save all results in.
+msgid "Choose a folder for the results"
+msgstr "ជ្រើសថតសម្រាប់លទ្ធផល"
+
+#. Translators: label of the list choosing which of several opened text files to show.
+msgid "Text f&ile:"
+msgstr "ឯកសារអត្ថបទ (&I):"

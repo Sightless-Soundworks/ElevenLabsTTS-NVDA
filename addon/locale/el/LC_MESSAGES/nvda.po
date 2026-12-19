@@ -438,9 +438,9 @@ msgstr "Δεν ήταν δυνατή η αποθήκευση του αρχείο
 msgid "Speech to text"
 msgstr "Ομιλία σε κείμενο"
 
-#. Translators: label of the box for the file or link to transcribe.
-msgid "Audio or video &file, or a link to one:"
-msgstr "&Αρχείο ήχου ή βίντεο, ή σύνδεσμος προς αυτό:"
+#. Translators: label of the box for the files or links to transcribe or dub.
+msgid "Audio or video &files, or links to them, one per line:"
+msgstr "Αρχεία &ήχου ή βίντεο, ή σύνδεσμοι προς αυτά, ένα ανά γραμμή:"
 
 #. Translators: label of the box choosing a tool's model.
 msgid "&Model:"
@@ -594,9 +594,9 @@ msgstr "Δεν ήταν δυνατή η αναπαραγωγή του ήχου. 
 msgid "Voice changer"
 msgstr "Αλλαγή φωνής"
 
-#. Translators: label of the box for the audio file a tool sends to ElevenLabs.
-msgid "Audio &file:"
-msgstr "Αρχείο ή&χου:"
+#. Translators: label of the box for the audio files a tool sends to ElevenLabs.
+msgid "Audio &files, one per line:"
+msgstr "Αρ&χεία ήχου, ένα ανά γραμμή:"
 
 #. Translators: checkbox that removes background noise from the recording before its voice is changed.
 msgid "&Remove background noise"
@@ -682,9 +682,9 @@ msgstr "Ένταση &ρυθμού σε ποσοστό:"
 msgid "Voice isolator"
 msgstr "Απομόνωση φωνής"
 
-#. Translators: label of the box for the audio or video file to take the speech from.
-msgid "Audio or video &file:"
-msgstr "Αρχείο ήχου ή &βίντεο:"
+#. Translators: label of the box for the audio or video files to take the speech from.
+msgid "Audio or video &files, one per line:"
+msgstr "Αρχεία ήχου ή &βίντεο, ένα ανά γραμμή:"
 
 #. Translators: button that sends the file to ElevenLabs to take the speech out of it.
 msgid "&Isolate voice"
@@ -805,3 +805,35 @@ msgstr "Δεν υπάρχουν αρκετές μονάδες στον λογα�
 #. Translators: shown when the account has too few credits for a text or a sound effect; ElevenLabs' explanation follows.
 msgid "There aren't enough credits on your ElevenLabs account for this. Add more, or wait a moment if automatic top-up is on, and try again."
 msgstr "Δεν υπάρχουν αρκετές μονάδες στον λογαριασμό σας στο ElevenLabs για αυτό. Προσθέστε περισσότερες ή περιμένετε λίγο, αν είναι ενεργή η αυτόματη ανανέωση, και δοκιμάστε ξανά."
+
+#. Translators: shown before a list of the lines in the file box that aren't files, or links if allowed.
+msgid "These can't be used:"
+msgstr "Δεν είναι δυνατή η χρήση των εξής:"
+
+#. Translators: label of the list choosing which of several results to play, read or save.
+msgid "Res&ults:"
+msgstr "&Αποτελέσματα:"
+
+#. Translators: button that saves all of a tool's results in a folder.
+msgid "Sav&e all..."
+msgstr "Αποθήκευση &όλων..."
+
+#. Translators: asked when a tool is started again while results of several files aren't saved.
+msgid "Some results haven't been saved and will be replaced. Continue?"
+msgstr "Ορισμένα αποτελέσματα δεν έχουν αποθηκευτεί και θα αντικατασταθούν. Συνέχεια;"
+
+#. Translators: shown and spoken as each of several files is started, e.g. "2 of 5: interview.mp3".
+msgid "{number} of {total}: {name}"
+msgstr "{number} από {total}: {name}"
+
+#. Translators: shown when some of several files failed or weren't tried; the reasons follow.
+msgid "Done: {done} of {total}. The rest are still listed, so you can try them again."
+msgstr "Ολοκληρώθηκαν: {done} από {total}. Τα υπόλοιπα παραμένουν στη λίστα, ώστε να μπορείτε να δοκιμάσετε ξανά."
+
+#. Translators: title of the dialog choosing the folder to save all results in.
+msgid "Choose a folder for the results"
+msgstr "Επιλέξτε φάκελο για τα αποτελέσματα"
+
+#. Translators: label of the list choosing which of several opened text files to show.
+msgid "Text f&ile:"
+msgstr "Α&ρχείο κειμένου:"

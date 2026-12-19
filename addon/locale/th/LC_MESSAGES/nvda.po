@@ -433,9 +433,9 @@ msgstr "ไม่สามารถบันทึกไฟล์ได้ โ�
 msgid "Speech to text"
 msgstr "เสียงพูดเป็นข้อความ"
 
-#. Translators: label of the box for the file or link to transcribe.
-msgid "Audio or video &file, or a link to one:"
-msgstr "ไฟล์เสียงหรือวิดีโอ หรือลิงก์ไปยังไฟล์ (&F):"
+#. Translators: label of the box for the files or links to transcribe or dub.
+msgid "Audio or video &files, or links to them, one per line:"
+msgstr "ไฟล์เสียงหรือวิดีโอ หรือลิงก์ไปยังไฟล์ บรรทัดละหนึ่งรายการ (&F):"
 
 #. Translators: label of the box choosing a tool's model.
 msgid "&Model:"
@@ -589,9 +589,9 @@ msgstr "ไม่สามารถเล่นเสียงได้ โป�
 msgid "Voice changer"
 msgstr "ตัวเปลี่ยนเสียง"
 
-#. Translators: label of the box for the audio file a tool sends to ElevenLabs.
-msgid "Audio &file:"
-msgstr "ไฟล์เสียง (&F):"
+#. Translators: label of the box for the audio files a tool sends to ElevenLabs.
+msgid "Audio &files, one per line:"
+msgstr "ไฟล์เสียง บรรทัดละหนึ่งไฟล์ (&F):"
 
 #. Translators: checkbox that removes background noise from the recording before its voice is changed.
 msgid "&Remove background noise"
@@ -677,9 +677,9 @@ msgstr "ความแรงของจังหวะเป็นเปอร
 msgid "Voice isolator"
 msgstr "ตัวแยกเสียงพูด"
 
-#. Translators: label of the box for the audio or video file to take the speech from.
-msgid "Audio or video &file:"
-msgstr "ไฟล์เสียงหรือวิดีโอ (&F):"
+#. Translators: label of the box for the audio or video files to take the speech from.
+msgid "Audio or video &files, one per line:"
+msgstr "ไฟล์เสียงหรือวิดีโอ บรรทัดละหนึ่งไฟล์ (&F):"
 
 #. Translators: button that sends the file to ElevenLabs to take the speech out of it.
 msgid "&Isolate voice"
@@ -800,3 +800,35 @@ msgstr "เครดิตในบัญชี ElevenLabs ของคุณไ
 #. Translators: shown when the account has too few credits for a text or a sound effect; ElevenLabs' explanation follows.
 msgid "There aren't enough credits on your ElevenLabs account for this. Add more, or wait a moment if automatic top-up is on, and try again."
 msgstr "เครดิตในบัญชี ElevenLabs ของคุณไม่พอสำหรับงานนี้ โปรดเพิ่มเครดิต หรือรอสักครู่หากเปิดการเติมเงินอัตโนมัติไว้ แล้วลองอีกครั้ง"
+
+#. Translators: shown before a list of the lines in the file box that aren't files, or links if allowed.
+msgid "These can't be used:"
+msgstr "ไม่สามารถใช้รายการเหล่านี้ได้:"
+
+#. Translators: label of the list choosing which of several results to play, read or save.
+msgid "Res&ults:"
+msgstr "ผลลัพธ์ (&U):"
+
+#. Translators: button that saves all of a tool's results in a folder.
+msgid "Sav&e all..."
+msgstr "บันทึกทั้งหมด (&E)..."
+
+#. Translators: asked when a tool is started again while results of several files aren't saved.
+msgid "Some results haven't been saved and will be replaced. Continue?"
+msgstr "ผลลัพธ์บางรายการยังไม่ได้บันทึกและจะถูกแทนที่ ดำเนินการต่อหรือไม่"
+
+#. Translators: shown and spoken as each of several files is started, e.g. "2 of 5: interview.mp3".
+msgid "{number} of {total}: {name}"
+msgstr "{number} จาก {total}: {name}"
+
+#. Translators: shown when some of several files failed or weren't tried; the reasons follow.
+msgid "Done: {done} of {total}. The rest are still listed, so you can try them again."
+msgstr "เสร็จแล้ว: {done} จาก {total} ที่เหลือยังอยู่ในรายการ คุณจึงลองอีกครั้งได้"
+
+#. Translators: title of the dialog choosing the folder to save all results in.
+msgid "Choose a folder for the results"
+msgstr "เลือกโฟลเดอร์สำหรับผลลัพธ์"
+
+#. Translators: label of the list choosing which of several opened text files to show.
+msgid "Text f&ile:"
+msgstr "ไฟล์ข้อความ (&I):"

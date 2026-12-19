@@ -434,9 +434,9 @@ msgstr "Soubor se nepodařilo uložit. Podrobnosti najdete v protokolu NVDA."
 msgid "Speech to text"
 msgstr "Řeč na text"
 
-#. Translators: label of the box for the file or link to transcribe.
-msgid "Audio or video &file, or a link to one:"
-msgstr "Zvukový nebo video &soubor, nebo odkaz na něj:"
+#. Translators: label of the box for the files or links to transcribe or dub.
+msgid "Audio or video &files, or links to them, one per line:"
+msgstr "Zvukové nebo video soubory, nebo &odkazy na ně, každý na samostatném řádku:"
 
 #. Translators: label of the box choosing a tool's model.
 msgid "&Model:"
@@ -590,9 +590,9 @@ msgstr "Zvuk se nepodařilo přehrát. Podrobnosti najdete v protokolu NVDA."
 msgid "Voice changer"
 msgstr "Měnič hlasu"
 
-#. Translators: label of the box for the audio file a tool sends to ElevenLabs.
-msgid "Audio &file:"
-msgstr "Zvukový &soubor:"
+#. Translators: label of the box for the audio files a tool sends to ElevenLabs.
+msgid "Audio &files, one per line:"
+msgstr "Zvuk&ové soubory, každý na samostatném řádku:"
 
 #. Translators: checkbox that removes background noise from the recording before its voice is changed.
 msgid "&Remove background noise"
@@ -678,9 +678,9 @@ msgstr "Síla &kadence v procentech:"
 msgid "Voice isolator"
 msgstr "Izolace hlasu"
 
-#. Translators: label of the box for the audio or video file to take the speech from.
-msgid "Audio or video &file:"
-msgstr "Zvukový nebo video &soubor:"
+#. Translators: label of the box for the audio or video files to take the speech from.
+msgid "Audio or video &files, one per line:"
+msgstr "Zvukové nebo video &soubory, každý na samostatném řádku:"
 
 #. Translators: button that sends the file to ElevenLabs to take the speech out of it.
 msgid "&Isolate voice"
@@ -801,3 +801,35 @@ msgstr "Na vašem účtu ElevenLabs není dost kreditů ke zpracování tohoto s
 #. Translators: shown when the account has too few credits for a text or a sound effect; ElevenLabs' explanation follows.
 msgid "There aren't enough credits on your ElevenLabs account for this. Add more, or wait a moment if automatic top-up is on, and try again."
 msgstr "Na vašem účtu ElevenLabs na to není dost kreditů. Přidejte další, nebo chvíli počkejte, pokud je zapnuté automatické dobíjení, a zkuste to znovu."
+
+#. Translators: shown before a list of the lines in the file box that aren't files, or links if allowed.
+msgid "These can't be used:"
+msgstr "Tyto položky nelze použít:"
+
+#. Translators: label of the list choosing which of several results to play, read or save.
+msgid "Res&ults:"
+msgstr "Výsledk&y:"
+
+#. Translators: button that saves all of a tool's results in a folder.
+msgid "Sav&e all..."
+msgstr "Ulož&it vše..."
+
+#. Translators: asked when a tool is started again while results of several files aren't saved.
+msgid "Some results haven't been saved and will be replaced. Continue?"
+msgstr "Některé výsledky nebyly uloženy a budou nahrazeny. Pokračovat?"
+
+#. Translators: shown and spoken as each of several files is started, e.g. "2 of 5: interview.mp3".
+msgid "{number} of {total}: {name}"
+msgstr "{number} z {total}: {name}"
+
+#. Translators: shown when some of several files failed or weren't tried; the reasons follow.
+msgid "Done: {done} of {total}. The rest are still listed, so you can try them again."
+msgstr "Hotovo: {done} z {total}. Zbývající jsou stále v seznamu, takže je můžete zkusit znovu."
+
+#. Translators: title of the dialog choosing the folder to save all results in.
+msgid "Choose a folder for the results"
+msgstr "Vyberte složku pro výsledky"
+
+#. Translators: label of the list choosing which of several opened text files to show.
+msgid "Text f&ile:"
+msgstr "Te&xtový soubor:"

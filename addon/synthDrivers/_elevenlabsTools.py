@@ -192,6 +192,10 @@ class _ToolFailed(Exception):
 	"""A job that ElevenLabs couldn't do, though the request went through; str(error) is
 	the message for the user."""
 
+	def __init__(self, message, outOfCredits=False):
+		super().__init__(message)
+		self.outOfCredits = outOfCredits
+
 
 def _creditsMessage(detail, isFile):
 	"""A message for the user that the account has too few credits, with ElevenLabs' explanation."""
@@ -237,6 +241,32 @@ def _writeText(path, text):
 	"""Saves text as UTF-8 with Windows line breaks, which every player and editor reads."""
 	with open(path, "w", encoding="utf-8", newline="\r\n") as file:
 		file.write(text)
+
+
+def _tempPath(extension):
+	"""The path of a new, empty temporary file."""
+	handle, path = tempfile.mkstemp(prefix="elevenlabs-", suffix=f".{extension}")
+	os.close(handle)
+	return path
+
+
+def _isLink(source):
+	return re.match(r"https?://", source, re.IGNORECASE) is not None
+
+
+def _sourceName(source):
+	"""What the result of a file or link is named after."""
+	return "ElevenLabs" if _isLink(source) else os.path.splitext(os.path.basename(source))[0]
+
+
+def _freeName(folder, name, extensions):
+	"""name, with a number if folder already has a file called that with one of extensions."""
+	free = name
+	number = 1
+	while any(os.path.exists(os.path.join(folder, f"{free}.{extension}")) for extension in extensions):
+		number += 1
+		free = f"{name} ({number})"
+	return free
 
 
 # Commas in the scripts the add-on is translated into.
@@ -716,13 +746,18 @@ def _joinWav(files):
 	))
 
 
+def _saveTemp(audio, extension):
+	path = _tempPath(extension)
+	with open(path, "wb") as file:
+		file.write(audio)
+	return path
+
+
 def _audioResult(parts, outputFormat):
-	"""(audio, file extension) of the audio parts got in outputFormat, joined. MP3 parts
-	can simply follow each other; WAV parts get one header."""
+	"""A temporary file with the audio parts got in outputFormat, joined. MP3 parts can
+	simply follow each other; WAV parts get one header."""
 	extension = outputFormat.split("_")[0]
-	if extension == "wav":
-		return _joinWav(parts), extension
-	return b"".join(parts), extension
+	return _saveTemp(_joinWav(parts) if extension == "wav" else b"".join(parts), extension)
 
 
 def _speakerNumber(speakerId):
@@ -809,14 +844,39 @@ def _subtitles(words):
 	return "\n\n".join(blocks) + "\n"
 
 
+class _Job:
+	"""One file, link or text for a tool. run(key, cancel, report) returns the result's data,
+	status is shown as it starts, label names it to the user, name is what its result is
+	saved as, and source is what was sent."""
+
+	def __init__(self, run, status, label="", name="ElevenLabs", source=None):
+		self.run = run
+		self.status = status
+		self.label = label
+		self.name = name
+		self.source = source
+
+
+class _Result:
+	"""What a _Job made."""
+
+	def __init__(self, job, data):
+		self.label = job.label
+		self.name = job.name
+		self.source = job.source
+		self.data = data
+		# Until the user has saved it.
+		self.unsaved = True
+
+
 class _ToolTab(wx.ScrolledWindow):
-	"""A tool's tab: what to send, a button that sends it, and the job that runs in the
-	background, with a progress bar and a status line.
+	"""A tool's tab: what to send, a button that sends it, and the jobs that run in the
+	background one at a time, with a progress bar and a status line.
 
 	Subclasses add their controls in makeControls: the input, then _addJobControls, then
-	the result's controls. They define _prepare, which returns the job to run with the
-	status to show, or None, _onResult, which shows what the job returned, and hasResult,
-	whether there is something to show."""
+	the results' controls. They define _prepare, which returns the _Jobs to run, or None,
+	_showResult, which shows the chosen result, _resultControl, which gets the focus when
+	it's ready, and _saveTo, which saves it in a folder."""
 
 	# Whether the tool sends files or links, for its messages.
 	sendsFiles = False
@@ -827,10 +887,12 @@ class _ToolTab(wx.ScrolledWindow):
 		self.account = account
 		sizer = wx.BoxSizer(wx.VERTICAL)
 		self.helper = guiHelper.BoxSizerHelper(self, sizer=sizer)
-		# The running job's Event, set to stop it; None while none runs.
+		# The running jobs' Event, set to stop them; None while none run.
 		self._cancel = None
-		# Whether there is a result the user hasn't saved yet.
-		self.unsaved = False
+		# The jobs last started, and those of them that aren't done.
+		self._jobs = []
+		self._left = []
+		self._results = []
 		self.makeControls()
 		jobControls = (self._runButton, self._stopButton, self._progress, self._status)
 		self._outputs = [
@@ -840,6 +902,7 @@ class _ToolTab(wx.ScrolledWindow):
 		outer = wx.BoxSizer(wx.VERTICAL)
 		outer.Add(sizer, proportion=1, flag=wx.EXPAND | wx.ALL, border=guiHelper.BORDER_FOR_DIALOGS)
 		self.SetSizer(outer)
+		self._showResult()
 		self._updateControls()
 
 	@property
@@ -847,53 +910,84 @@ class _ToolTab(wx.ScrolledWindow):
 		return self._cancel is not None
 
 	@property
-	def hasResult(self):
-		raise NotImplementedError
+	def unsaved(self):
+		"""How many results the user hasn't saved yet."""
+		return sum(result.unsaved for result in self._results)
 
 	def _updateControls(self):
-		"""Hides what can't be used while a job runs: the input, and the result's controls
-		unless there is a result already."""
+		"""Hides what can't be used: the input while jobs run, the results' controls while
+		the first result is awaited, and the list of results unless there are several."""
 		for control in self._inputs + [self._runButton]:
 			control.Show(not self.busy)
 		for control in self._outputs:
-			control.Show(self.hasResult or not self.busy)
+			control.Show(bool(self._results) or not self.busy)
+		for control in self._severalControls:
+			control.Show(len(self._results) > 1)
 		self.Layout()
 		self.FitInside()
 
-	def _focus(self, control):
-		"""Moves the focus to control, unless the user is on another tab."""
-		if self.IsShown():
-			control.SetFocus()
-
 	def _addFileBox(self, label):
-		"""A box for a file's path, with a button that browses for it. Enter starts the job."""
-		box = self.helper.addLabeledControl(label, wx.TextCtrl, style=wx.TE_PROCESS_ENTER)
-		box.Bind(wx.EVT_TEXT_ENTER, self._onRun)
-		# Translators: button that chooses the file a tool sends to ElevenLabs.
+		"""A box for the files to send, one on each line, with a button that browses for them."""
+		self.helper.addItem(wx.StaticText(self, label=label))
+		self._source = self.helper.addItem(
+			wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_DONTWRAP, size=(550, 60)), flag=wx.EXPAND
+		)
+		# Translators: button that chooses the files a tool sends to ElevenLabs.
 		browseButton = self.helper.addItem(wx.Button(self, label=_("&Browse...")))
-		browseButton.Bind(wx.EVT_BUTTON, lambda evt: self._browse(box))
-		return box
+		browseButton.Bind(wx.EVT_BUTTON, self._onBrowse)
 
-	def _browse(self, box):
-		current = box.GetValue().strip()
+	def _onBrowse(self, evt):
+		current = next(iter(self._sourceLines()), "")
 		dialog = wx.FileDialog(
 			self,
-			# Translators: title of the dialog choosing the file a tool sends to ElevenLabs.
+			# Translators: title of the dialog choosing the files a tool sends to ElevenLabs.
 			_("Choose a file"),
 			defaultDir=os.path.dirname(current) if os.path.isfile(current) else "",
 			# Translators: the file types offered when choosing a file for a tool.
 			wildcard=_("Audio and video files") + f"|{MEDIA_EXTENSIONS}|" + _("All files") + "|*.*",
-			style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST,
+			style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST | wx.FD_MULTIPLE,
 		)
 		try:
 			if dialog.ShowModal() == wx.ID_OK:
-				box.SetValue(dialog.GetPath())
+				self._source.SetValue("\n".join(dialog.GetPaths()))
 		finally:
 			dialog.Destroy()
-		box.SetFocus()
+		self._source.SetFocus()
+
+	def _sourceLines(self):
+		"""The lines of the file box, each once, without the quotes Explorer copies paths with."""
+		lines = (line.strip().strip('"') for line in self._source.GetValue().splitlines())
+		return list(dict.fromkeys(line for line in lines if line))
+
+	def _sources(self, missing, links=False):
+		"""The files, and links if allowed, in the file box. None if one can't be used, once
+		the user has been told; missing is the message if there is nothing else to say."""
+		sources = self._sourceLines()
+		unusable = [source for source in sources if not (os.path.isfile(source) or links and _isLink(source))]
+		if sources and not unusable:
+			return sources
+		if len(sources) > 1:
+			# Translators: shown before a list of the lines in the file box that aren't files, or links if allowed.
+			missing = "\n".join([_("These can't be used:")] + unusable)
+		showError(self, missing)
+		self._source.SetFocus()
+		return None
+
+	def _addResultList(self):
+		"""The list of results, shown once there are several, like _addSaveAll's button."""
+		# Translators: label of the list choosing which of several results to play, read or save.
+		self._resultList = self.helper.addLabeledControl(_("Res&ults:"), wx.Choice, choices=[])
+		self._resultList.Bind(wx.EVT_CHOICE, lambda evt: self._showResult())
+		self._severalControls = [self._resultList.GetPrevSibling(), self._resultList]
+
+	def _addSaveAll(self, buttons):
+		# Translators: button that saves all of a tool's results in a folder.
+		button = buttons.addButton(self, label=_("Sav&e all..."))
+		button.Bind(wx.EVT_BUTTON, self._onSaveAll)
+		self._severalControls.append(button)
 
 	def _addJobControls(self, runLabel):
-		"""The button that starts the job, labelled runLabel, and one that stops it."""
+		"""The button that starts the jobs, labelled runLabel, and one that stops them."""
 		# Every control added so far is for what to send.
 		self._inputs = list(self.GetChildren())
 		buttons = self.helper.addItem(guiHelper.ButtonHelper(wx.HORIZONTAL))
@@ -920,53 +1014,79 @@ class _ToolTab(wx.ScrolledWindow):
 			# Translators: shown when a tool is used before an API key has been added.
 			showError(self, _("Add an API key in the ElevenLabs TTS category of NVDA's settings first."))
 			return
-		prepared = self._prepare()
-		if prepared is None:
+		jobs = self._prepare()
+		if jobs is None:
 			return
-		job, status = prepared
+		# Only after several files, as a single result is often tried again on purpose.
+		if self.unsaved and len(self._jobs) > 1 and not confirm(
+			self,
+			# Translators: asked when a tool is started again while results of several files aren't saved.
+			_("Some results haven't been saved and will be replaced. Continue?"),
+		):
+			return
+		self._jobs = jobs
+		self._left = list(jobs)
 		cancel = self._cancel = threading.Event()
 		self._progress.SetValue(0)
 		self._stopButton.Enable()
 		# Moved first, as the button with the focus is hidden next.
 		self._stopButton.SetFocus()
 		self._updateControls()
-		self._setStatus(status)
 		threading.Thread(
-			target=self._runJob,
-			args=(job, key, cancel),
+			target=self._runJobs,
+			args=(jobs, key, cancel),
 			name="ElevenLabsTool",
 			daemon=True,
 		).start()
 
-	def _runJob(self, job, key, cancel):
-		"""Runs job(key, cancel, report) in its own thread, and reports back on the GUI
-		thread. job calls report(percent) or report(percent, status) as it goes."""
-		state = {"percent": -1}
+	def _runJobs(self, jobs, key, cancel):
+		"""Runs the jobs one at a time in their own thread, and reports back on the GUI thread."""
+		failures = []
+		for number, job in enumerate(jobs, 1):
+			status = job.status
+			if len(jobs) > 1:
+				# Translators: shown and spoken as each of several files is started, e.g. "2 of 5: interview.mp3".
+				status = _("{number} of {total}: {name}").format(number=number, total=len(jobs), name=job.label)
+			wx.CallAfter(self._onProgress, cancel, 0, status)
+			# Whether the next jobs would fail in the same way.
+			hopeless = False
+			try:
+				data = job.run(key, cancel, self._reporter(cancel))
+			except _api.Cancelled:
+				return
+			except _api.ApiError as e:
+				log.warning(f"ElevenLabs: {type(self).__name__} failed. {e}")
+				message = _errorMessage(e, self.sendsFiles)
+				hopeless = e.outOfCredits or e.status in (401, 403)
+			except _ToolFailed as e:
+				log.warning(f"ElevenLabs: {type(self).__name__} failed. {e}")
+				message = str(e)
+				hopeless = e.outOfCredits
+			except Exception:
+				log.error(f"ElevenLabs: {type(self).__name__} failed", exc_info=True)
+				# Translators: shown when a tool's job fails unexpectedly.
+				message = _("The job failed. See the NVDA log for details.")
+			else:
+				wx.CallAfter(self._onJobDone, cancel, job, data)
+				continue
+			failures.append((job.label, message))
+			if hopeless:
+				break
+		wx.CallAfter(self._onDone, cancel, failures)
+
+	def _reporter(self, cancel):
+		"""The report function for a job, which calls report(percent) or report(percent, status)
+		as it goes."""
+		last = None
 
 		def report(percent, status=None):
+			nonlocal last
 			# Only whole percents, so the GUI isn't flooded.
-			if percent != state["percent"] or status:
-				state["percent"] = percent
+			if percent != last or status:
+				last = percent
 				wx.CallAfter(self._onProgress, cancel, percent, status)
 
-		try:
-			result = job(key, cancel, report)
-		except _api.Cancelled:
-			return
-		except _api.ApiError as e:
-			log.warning(f"ElevenLabs: {type(self).__name__} failed. {e}")
-			wx.CallAfter(self._onFailed, cancel, _errorMessage(e, self.sendsFiles))
-			return
-		except _ToolFailed as e:
-			log.warning(f"ElevenLabs: {type(self).__name__} failed. {e}")
-			wx.CallAfter(self._onFailed, cancel, str(e))
-			return
-		except Exception:
-			log.error(f"ElevenLabs: {type(self).__name__} failed", exc_info=True)
-			# Translators: shown when a tool's job fails unexpectedly.
-			wx.CallAfter(self._onFailed, cancel, _("The job failed. See the NVDA log for details."))
-			return
-		wx.CallAfter(self._onDone, cancel, result)
+		return report
 
 	@staticmethod
 	def uploadProgress(report):
@@ -981,7 +1101,7 @@ class _ToolTab(wx.ScrolledWindow):
 		return progress
 
 	def _isCurrent(self, cancel):
-		"""Whether the job with the Event cancel still runs, in a tab that's still open."""
+		"""Whether the jobs with the Event cancel still run, in a tab that's still open."""
 		return bool(self) and cancel is self._cancel and not cancel.is_set()
 
 	def _onProgress(self, cancel, percent, status):
@@ -991,45 +1111,119 @@ class _ToolTab(wx.ScrolledWindow):
 		if status:
 			self._setStatus(status)
 
-	def _endJob(self):
+	def _endJobs(self):
 		self._cancel = None
 		self._stopButton.Disable()
 		self._progress.SetValue(0)
+		if 0 < len(self._left) < len(self._jobs):
+			# So trying again doesn't pay for those that are done.
+			self._setSources([job.source for job in self._left])
 		self._updateControls()
 
-	def _onDone(self, cancel, result):
-		if not self._isCurrent(cancel):
-			return
-		self._endJob()
-		# Translators: shown and spoken when a tool's job has finished.
-		self._setStatus(_("Done."))
-		self._onResult(result)
+	def _setSources(self, sources):
+		"""Puts sources, from _Jobs, back as what to send."""
+		self._source.SetValue("\n".join(sources))
 
-	def _onFailed(self, cancel, message):
+	def _onJobDone(self, cancel, job, data):
+		if not self._isCurrent(cancel):
+			self._discard(data)
+			return
+		if len(self._left) == len(self._jobs):
+			# The old results are kept until there is a new one.
+			self._clearResults()
+		self._left.remove(job)
+		self._results.append(_Result(job, data))
+		self._resultList.Append(job.label)
+		if len(self._results) == 1:
+			self._resultList.SetSelection(0)
+			self._showResult()
+		self._updateControls()
+
+	def _onDone(self, cancel, failures):
+		"""Called once no more jobs run, with (label, message) for each that failed."""
 		if not self._isCurrent(cancel):
 			return
-		self._endJob()
-		self._setStatus(message, speak=False)
-		showError(self, message)
-		# NVDA may have exited meanwhile.
-		if self:
-			self._focus(self._runButton)
+		total = len(self._jobs)
+		done = total - len(self._left)
+		self._endJobs()
+		if failures:
+			status = failures[0][1]
+			details = []
+			if total > 1:
+				# Translators: shown when some of several files failed or weren't tried; the reasons follow.
+				status = _("Done: {done} of {total}. The rest are still listed, so you can try them again.")
+				status = status.format(done=done, total=total)
+				details = [f"{label}: {message}" for label, message in failures]
+			self._setStatus(status, speak=False)
+			showError(self, "\n".join([status] + details))
+			# NVDA may have exited meanwhile.
+			if not self:
+				return
+		else:
+			self._setStatus(self._doneMessage())
+		if wx.Window.FindFocus() in self._outputs or not self.IsShown():
+			# The user is already at the results, or on another tab.
+			return
+		if not done:
+			self._runButton.SetFocus()
+		elif len(self._results) > 1:
+			self._resultList.SetFocus()
+		else:
+			self._resultControl().SetFocus()
+
+	def _doneMessage(self):
+		# Translators: shown and spoken when a tool's jobs have finished.
+		return _("Done.")
+
+	@property
+	def _result(self):
+		"""The chosen result, or None if there is none."""
+		index = self._resultList.GetSelection()
+		return self._results[index] if 0 <= index < len(self._results) else None
+
+	def _clearResults(self):
+		for result in self._results:
+			self._discard(result.data)
+		self._results = []
+		self._resultList.Clear()
+		self._showResult()
+
+	def _discard(self, data):
+		"""Removes what a result's data keeps outside memory."""
 
 	def _onStop(self, evt):
 		self.stop()
 		self._runButton.SetFocus()
 
 	def stop(self):
-		"""Stops the running job, if any. Its answer is ignored if it still comes."""
+		"""Stops the running jobs, if any. An answer that still comes is ignored."""
 		if self._cancel is None:
 			return
 		self._cancel.set()
-		self._endJob()
+		self._endJobs()
 		# Translators: shown and spoken when a tool's job is stopped.
 		self._setStatus(_("Stopped."))
 
+	def _onSaveAll(self, evt):
+		# Translators: title of the dialog choosing the folder to save all results in.
+		dialog = wx.DirDialog(self, _("Choose a folder for the results"))
+		try:
+			if dialog.ShowModal() != wx.ID_OK:
+				return
+			folder = dialog.GetPath()
+		finally:
+			dialog.Destroy()
+		for result in self._results:
+			try:
+				self._saveTo(result, folder)
+			except OSError:
+				self._saveFailed(os.path.join(folder, result.name))
+				return
+			result.unsaved = False
+		ui.message(_("Saved"))
+
 	def _saved(self):
-		self.unsaved = False
+		self._result.unsaved = False
 		# Translators: spoken when a tool's result has been saved.
 		ui.message(_("Saved"))
 
@@ -1040,10 +1234,12 @@ class _ToolTab(wx.ScrolledWindow):
 
 	def terminate(self):
 		self.stop()
+		self._clearResults()
 
 
 class _SpeechToTextTab(_ToolTab):
-	"""Transcribes an audio or video file, or a link to one, with ElevenLabs speech to text."""
+	"""Transcribes audio or video files, or links to them, with ElevenLabs speech to text.
+	A result's data is (ElevenLabs' answer, the transcript's text)."""
 
 	# Translators: the tab in the ElevenLabs Tools dialog that transcribes audio and video.
 	title = _("Speech to text")
@@ -1052,8 +1248,8 @@ class _SpeechToTextTab(_ToolTab):
 	def makeControls(self):
 		saved = _settings.get("speechToText") or {}
 		helper = self.helper
-		# Translators: label of the box for the file or link to transcribe.
-		self._source = self._addFileBox(_("Audio or video &file, or a link to one:"))
+		# Translators: label of the box for the files or links to transcribe or dub.
+		self._addFileBox(_("Audio or video &files, or links to them, one per line:"))
 		self._modelIds = [modelId for modelId, name in SPEECH_TO_TEXT_MODELS]
 		self._modelList = helper.addLabeledControl(
 			# Translators: label of the box choosing a tool's model.
@@ -1109,6 +1305,7 @@ class _SpeechToTextTab(_ToolTab):
 		self._termsBox.SetValue(saved.get("terms") or "")
 		# Translators: button that sends the file or link to ElevenLabs to be transcribed.
 		self._addJobControls(_("&Transcribe"))
+		self._addResultList()
 		# Translators: label of the box showing the transcript.
 		helper.addItem(wx.StaticText(self, label=_("T&ranscript:")))
 		self._transcript = helper.addItem(
@@ -1123,8 +1320,7 @@ class _SpeechToTextTab(_ToolTab):
 		# Translators: button that copies the transcript to the clipboard.
 		self._copyButton = buttons.addButton(self, label=_("Cop&y"))
 		self._copyButton.Bind(wx.EVT_BUTTON, self._onCopy)
-		self._result = None
-		self._enableResult()
+		self._addSaveAll(buttons)
 		self._enableOptions()
 
 	def _enableOptions(self):
@@ -1134,21 +1330,10 @@ class _SpeechToTextTab(_ToolTab):
 		self._namesCheck.Enable(speakers)
 		self._numbersList.Enable(self._modelIds[self._modelList.GetSelection()] == "scribe_v3")
 
-	@property
-	def hasResult(self):
-		return self._result is not None
-
-	def _enableResult(self):
-		for button in (self._saveButton, self._copyButton):
-			button.Enable(bool(self._transcript.GetValue()))
-
 	def _prepare(self):
-		source = self._source.GetValue().strip()
-		isLink = re.match(r"https?://", source, re.IGNORECASE) is not None
-		if not source or not (isLink or os.path.isfile(source)):
-			# Translators: shown when Transcribe is pressed without a file or link that can be used.
-			showError(self, _("Choose an audio or video file, or enter a link to one."))
-			self._source.SetFocus()
+		# Translators: shown when Transcribe is pressed without a file or link that can be used.
+		sources = self._sources(_("Choose an audio or video file, or enter a link to one."), links=True)
+		if sources is None:
 			return None
 		options = {
 			"model": self._modelIds[self._modelList.GetSelection()],
@@ -1184,46 +1369,68 @@ class _SpeechToTextTab(_ToolTab):
 		if options["numbers"] and options["model"] == "scribe_v3":
 			fields.append(("numbers_format", options["numbers"]))
 		fields.extend(("keyterms", term) for term in _terms(options["terms"]))
-		files = []
-		if isLink:
-			fields.append(("source_url", source))
-		else:
-			files.append(("file", source))
-		speakers = options["speakers"]
+		return [self._job(source, fields, options["speakers"]) for source in sources]
 
-		def job(key, cancel, report):
-			result = _api.postForm("/v1/speech-to-text", key, cancel, fields, files, self.uploadProgress(report))
+	def _job(self, source, fields, speakers):
+		isLink = _isLink(source)
+
+		def run(key, cancel, report):
+			result = _api.postForm(
+				"/v1/speech-to-text",
+				key,
+				cancel,
+				fields + ([("source_url", source)] if isLink else []),
+				[] if isLink else [("file", source)],
+				self.uploadProgress(report),
+			)
 			return result, _transcriptText(result, speakers)
 
-		return job, (
+		return _Job(
+			run,
 			# Translators: shown and spoken while a link is sent to ElevenLabs.
 			_("Sending the link to ElevenLabs...") if isLink
 			# Translators: shown and spoken while a file is sent to ElevenLabs.
-			else _("Sending the file to ElevenLabs...")
+			else _("Sending the file to ElevenLabs..."),
+			label=source if isLink else os.path.basename(source),
+			name=_sourceName(source),
+			source=source,
 		)
 
-	def _onResult(self, result):
-		self._result, text = result
-		self.unsaved = bool(text)
+	def _showResult(self):
+		text = self._result.data[1] if self._result else ""
 		self._transcript.SetValue(text)
-		self._enableResult()
-		if text:
-			self._focus(self._transcript)
-			self._transcript.SetInsertionPoint(0)
-		else:
-			self._focus(self._runButton)
+		self._transcript.SetInsertionPoint(0)
+		for button in (self._saveButton, self._copyButton):
+			button.Enable(bool(text))
+
+	def _doneMessage(self):
+		if len(self._results) == 1 and not self._result.data[1]:
 			# Translators: shown and spoken when ElevenLabs heard no speech.
-			self._setStatus(_("ElevenLabs found no speech."))
+			return _("ElevenLabs found no speech.")
+		return super()._doneMessage()
+
+	def _resultControl(self):
+		return self._transcript if self._result.data[1] else self._runButton
+
+	def _saveTo(self, result, folder):
+		answer, text = result.data
+		if not text:
+			return
+		subtitles = _subtitles(answer.get("words") or [])
+		path = os.path.join(folder, _freeName(folder, result.name, ("txt", "srt")))
+		_writeText(f"{path}.txt", text + "\n")
+		if subtitles is not None:
+			_writeText(f"{path}.srt", subtitles)
 
 	def _onSave(self, evt):
-		source = self._source.GetValue().strip()
-		isFile = os.path.isfile(source)
+		result = self._result
+		isLink = _isLink(result.source)
 		dialog = wx.FileDialog(
 			self,
 			# Translators: title of the dialog saving the transcript.
 			_("Save transcript"),
-			defaultDir=os.path.dirname(source) if isFile else "",
-			defaultFile=os.path.splitext(os.path.basename(source))[0] if isFile else "",
+			defaultDir="" if isLink else os.path.dirname(result.source),
+			defaultFile="" if isLink else result.name,
 			# Translators: the file types a transcript can be saved as.
 			wildcard=_("Text") + " (*.txt)|*.txt|" + _("Subtitles") + " (*.srt)|*.srt",
 			style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT,
@@ -1236,7 +1443,7 @@ class _SpeechToTextTab(_ToolTab):
 		finally:
 			dialog.Destroy()
 		if subtitles:
-			content = _subtitles((self._result or {}).get("words") or [])
+			content = _subtitles(result.data[0].get("words") or [])
 			if content is None:
 				# Translators: shown when a transcript has no times to make subtitles from.
 				showError(self, _("This transcript has no times, so it can't be saved as subtitles."))
@@ -1252,89 +1459,76 @@ class _SpeechToTextTab(_ToolTab):
 
 	def _onCopy(self, evt):
 		if api.copyToClip(self._transcript.GetValue()):
-			self.unsaved = False
+			self._result.unsaved = False
 			# Translators: spoken when the transcript has been copied to the clipboard.
 			ui.message(_("Transcript copied"))
 
 
 class _AudioToolTab(_ToolTab):
-	"""A tool whose job returns audio, which can be played and saved. _onResult takes
-	(audio, file extension)."""
+	"""A tool whose jobs return audio, which can be played and saved. A result's data is
+	(path of the audio, path of its subtitles or None), both temporary files."""
 
 	def _addAudioResult(self):
+		self._addResultList()
 		buttons = self.helper.addItem(guiHelper.ButtonHelper(wx.HORIZONTAL))
 		# Translators: button that plays a tool's audio, or stops it while it plays.
 		self._playButton = buttons.addButton(self, label=_("Pla&y"))
 		self._playButton.Bind(wx.EVT_BUTTON, self._onPlay)
 		self._saveButton = buttons.addButton(self, label=_("&Save as..."))
 		self._saveButton.Bind(wx.EVT_BUTTON, self._onSave)
-		# The result, in a temporary file, until the next result or the dialog closes.
-		self._audioPath = None
-		self._enableAudio()
+		self._addSaveAll(buttons)
 
-	@property
-	def hasResult(self):
-		return self._audioPath is not None
-
-	def _enableAudio(self):
+	def _showResult(self):
 		for button in (self._playButton, self._saveButton):
-			button.Enable(self._audioPath is not None)
+			button.Enable(self._result is not None)
 
-	def _removeAudio(self):
-		if self._audioPath is None:
-			return
-		if _player.path == self._audioPath:
-			_player.stop()
-		try:
-			os.remove(self._audioPath)
-		except OSError:
-			log.debugWarning(f"ElevenLabs: could not remove {self._audioPath}", exc_info=True)
-		self._audioPath = None
+	def _resultControl(self):
+		return self._playButton
 
-	def _onResult(self, result):
-		audio, extension = result
-		self._removeAudio()
-		handle, path = tempfile.mkstemp(prefix="elevenlabs-", suffix=f".{extension}")
-		with os.fdopen(handle, "wb") as file:
-			file.write(audio)
-		self._setAudio(path)
+	def _discard(self, data):
+		for path in data:
+			if path is None:
+				continue
+			if _player.path == path:
+				_player.stop()
+			try:
+				os.remove(path)
+			except OSError:
+				log.debugWarning(f"ElevenLabs: could not remove {path}", exc_info=True)
 
-	def _setAudio(self, path):
-		"""Makes the temporary file path the result, removed with the next one."""
-		self._audioPath = path
-		self.unsaved = True
-		self._enableAudio()
-		self._focus(self._playButton)
+	def _saveTo(self, result, folder):
+		files = [(path, os.path.splitext(path)[1].lstrip(".")) for path in result.data if path]
+		name = _freeName(folder, result.name, [extension for path, extension in files])
+		for path, extension in files:
+			shutil.copyfile(path, os.path.join(folder, f"{name}.{extension}"))
 
 	def _onPlay(self, evt):
-		if _player.isPlaying(self._audioPath):
+		path = self._result.data[0]
+		if _player.isPlaying(path):
 			_player.stop()
 			return
 		try:
-			_player.play(self._audioPath)
+			_player.play(path)
 			return
 		except OSError:
 			# MCI doesn't play every format, e.g. FLAC on some versions of Windows.
 			log.debugWarning("ElevenLabs: MCI could not play the audio", exc_info=True)
 		try:
 			# The default player, outside NVDA, which Play can't stop.
-			os.startfile(self._audioPath)
+			os.startfile(path)
 		except OSError:
 			log.error("ElevenLabs: could not play the audio", exc_info=True)
 			# Translators: shown when a tool's audio can't be played.
 			showError(self, _("The audio could not be played. See the NVDA log for details."))
 
-	def defaultName(self):
-		"""The name the audio is first saved under, without its extension."""
-		return "ElevenLabs"
-
 	def _onSave(self, evt):
-		extension = os.path.splitext(self._audioPath)[1].lstrip(".")
+		audioPath = self._result.data[0]
+		extension = os.path.splitext(audioPath)[1].lstrip(".")
 		dialog = wx.FileDialog(
 			self,
 			# Translators: title of the dialog saving a tool's audio.
 			_("Save audio"),
-			defaultFile=f"{self.defaultName()}.{extension}",
+			defaultFile=f"{self._result.name}.{extension}",
 			wildcard=f"{extension.upper()} (*.{extension})|*.{extension}",
 			style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT,
 		)
@@ -1345,21 +1539,17 @@ class _AudioToolTab(_ToolTab):
 		finally:
 			dialog.Destroy()
 		try:
-			shutil.copyfile(self._audioPath, path)
+			shutil.copyfile(audioPath, path)
 		except OSError:
 			self._saveFailed(path)
 			return
 		self._saved()
 
 	def _onRun(self, evt):
-		# The old result stops playing while the new one is made.
-		if not self.busy and _player.path == self._audioPath:
+		# An old result stops playing while new ones are made.
+		if not self.busy and any(_player.path == result.data[0] for result in self._results):
 			_player.stop()
 		super()._onRun(evt)
-
-	def terminate(self):
-		super().terminate()
-		self._removeAudio()
 
 
 class _VoiceChoice:
@@ -1441,7 +1631,7 @@ class _VoiceSettings:
 
 
 class _TextToAudioTab(_AudioToolTab):
-	"""Reads a text with an ElevenLabs voice into an audio file. Voice tags switch voice as in
+	"""Reads texts with an ElevenLabs voice into audio files. Voice tags switch voice as in
 	the synthesizer, and a long text is sent in parts."""
 
 	# Translators: the tab in the ElevenLabs Tools dialog that reads a text into an audio file.
@@ -1451,6 +1641,12 @@ class _TextToAudioTab(_AudioToolTab):
 		from synthDrivers.elevenlabs import NORMALIZATIONS
 
 		helper = self.helper
+		# The texts as [name, text]; several once several text files are opened.
+		self._texts = [["ElevenLabs", ""]]
+		self._textIndex = 0
+		# Translators: label of the list choosing which of several opened text files to show.
+		self._textList = helper.addLabeledControl(_("Text f&ile:"), wx.Choice, choices=[])
+		self._textList.Bind(wx.EVT_CHOICE, self._onText)
 		# Translators: label of the box for the text to read into an audio file.
 		helper.addItem(wx.StaticText(self, label=_("&Text:")))
 		self._text = helper.addItem(
@@ -1460,7 +1656,7 @@ class _TextToAudioTab(_AudioToolTab):
 		)
 		self._text.Bind(wx.EVT_TEXT, lambda evt: self._showCount())
 		self._count = helper.addItem(wx.StaticText(self, label=""))
-		# Translators: button that puts the text of a text file in the box.
+		# Translators: button that puts the text of one or more text files in the box.
 		openButton = helper.addItem(wx.Button(self, label=_("&Open text file...")))
 		openButton.Bind(wx.EVT_BUTTON, self._onOpen)
 		# Translators: label of the box choosing a tool's voice.
@@ -1534,14 +1730,42 @@ class _TextToAudioTab(_AudioToolTab):
 		self._normalizationList.Enable("apply_text_normalization" in taken)
 		self._voiceSettings.enable(taken)
 
-	def _textToRead(self):
+	def _updateControls(self):
+		super()._updateControls()
+		for control in (self._textList.GetPrevSibling(), self._textList):
+			control.Show(len(self._texts) > 1 and not self.busy)
+		self.Layout()
+
+	def _setSources(self, sources):
+		self._texts = [list(source) for source in sources]
+		self._textIndex = 0
+		self._textList.SetItems([name for name, text in self._texts])
+		self._textList.SetSelection(0)
+		self._text.SetValue(self._texts[0][1])
+		self._updateControls()
+
+	def _keepText(self):
+		"""Keeps what was changed in the text shown."""
+		self._texts[self._textIndex][1] = self._text.GetValue()
+
+	def _onText(self, evt):
+		self._keepText()
+		self._textIndex = self._textList.GetSelection()
+		self._text.SetValue(self._texts[self._textIndex][1])
+
+	@staticmethod
+	def _withoutTags(text):
 		from synthDrivers.elevenlabs import _VOICE_TAG
 
-		return _VOICE_TAG.sub(" ", self._text.GetValue())
+		return _VOICE_TAG.sub(" ", text).strip()
 
 	def _showCount(self):
 		# Credits are counted by the characters read, so the count follows every change.
-		count = len(self._textToRead().strip())
+		shown = self._text.GetValue()
+		count = sum(
+			len(self._withoutTags(shown if index == self._textIndex else text))
+			for index, (name, text) in enumerate(self._texts)
+		)
 		# Translators: how many characters the text to read has, e.g. "Characters: 1200".
 		self._count.SetLabel(_("Characters: {count}").format(count=count))
 
@@ -1552,29 +1776,32 @@ class _TextToAudioTab(_AudioToolTab):
 			_("Open text file"),
 			# Translators: the file types offered when opening a text file.
 			wildcard=_("Text files") + " (*.txt)|*.txt|" + _("All files") + "|*.*",
-			style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST,
+			style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST | wx.FD_MULTIPLE,
 		)
 		try:
 			if dialog.ShowModal() != wx.ID_OK:
 				return
-			path = dialog.GetPath()
+			paths = dialog.GetPaths()
 		finally:
 			dialog.Destroy()
-		try:
-			with open(path, "rb") as file:
-				data = file.read()
-		except OSError:
-			log.error(f"ElevenLabs: could not read {path}", exc_info=True)
-			# Translators: shown when a text file can't be read.
-			showError(self, _("The text file could not be read. See the NVDA log for details."))
-			return
-		try:
-			text = data.decode("utf-8-sig")
-		except UnicodeDecodeError:
-			# Not UTF-8, so most likely the Windows code page.
-			text = data.decode("mbcs", "replace")
-		self._text.SetValue(text)
-		self._text.SetFocus()
+		texts = []
+		for path in paths:
+			try:
+				with open(path, "rb") as file:
+					data = file.read()
+			except OSError:
+				log.error(f"ElevenLabs: could not read {path}", exc_info=True)
+				# Translators: shown when a text file can't be read.
+				showError(self, _("The text file could not be read. See the NVDA log for details."))
+				return
+			try:
+				text = data.decode("utf-8-sig")
+			except UnicodeDecodeError:
+				# Not UTF-8, so most likely the Windows code page.
+				text = data.decode("mbcs", "replace")
+			texts.append((_sourceName(path), text))
+		self._setSources(texts)
+		(self._textList if len(texts) > 1 else self._text).SetFocus()
 
 	def _segments(self, text, chosen):
 		"""text split at its voice tags into (voice id, text), without the tags."""
@@ -1601,8 +1828,9 @@ class _TextToAudioTab(_AudioToolTab):
 		return segments
 
 	def _prepare(self):
-		text = self._text.GetValue()
-		if not self._textToRead().strip():
+		self._keepText()
+		texts = [(name, text) for name, text in self._texts if self._withoutTags(text)]
+		if not texts:
 			# Translators: shown when Create audio is pressed without any text.
 			showError(self, _("Enter the text to read first."))
 			self._text.SetFocus()
@@ -1628,7 +1856,10 @@ class _TextToAudioTab(_AudioToolTab):
 		voiceSettings = self._voiceSettings.values(model)
 		if voiceSettings:
 			options["voice_settings"] = voiceSettings
-		limit = self.account.partLimit(model)
+		return [self._job(name, text, voice, options) for name, text in texts]
+
+	def _job(self, name, text, voice, options):
+		limit = self.account.partLimit(options["model_id"])
 		# (voice, text, text before, text after); the text around is the same voice's.
 		requests = []
 		for segmentVoice, segment in self._segments(text, voice):
@@ -1639,7 +1870,7 @@ class _TextToAudioTab(_AudioToolTab):
 				requests.append((segmentVoice, part, before, after))
 		total = sum(len(part) for voice, part, before, after in requests)
 
-		def job(key, cancel, report):
+		def run(key, cancel, report):
 			parts = []
 			# Settled by the first part, so every part is in the same format.
 			outputFormat = None
@@ -1667,14 +1898,14 @@ class _TextToAudioTab(_AudioToolTab):
 					data = request(outputFormat)
 				parts.append(data)
 				done += len(part)
-			return _audioResult(parts, outputFormat)
+			return _audioResult(parts, outputFormat), None
 
 		# Translators: shown and spoken while ElevenLabs reads the text into audio.
-		return job, _("Creating audio...")
+		return _Job(run, _("Creating audio..."), label=name, name=name, source=(name, text))
 
 
 class _FileAudioTab(_AudioToolTab):
-	"""A tool that sends an audio file and gets audio back. Subclasses add their controls
+	"""A tool that sends audio files and gets audio back. Subclasses add their controls
 	in makeControls, with _addFileBox first, set fileField, the form field the file is
 	sent in, and define _request, which returns the endpoint's path and its form fields.
 	With splitsLongFiles, a long WAV or MP3 file is sent in parts and the audio joined."""
@@ -1685,31 +1916,24 @@ class _FileAudioTab(_AudioToolTab):
 	# Whether the endpoint takes output_format; one that doesn't says what it sends.
 	choosesFormat = True
 
-	def defaultName(self):
-		# Named after the file it was made from, without overwriting it.
-		name = os.path.splitext(os.path.basename(self._source.GetValue().strip()))[0]
-		return f"{name} - ElevenLabs" if name else super().defaultName()
-
 	def _prepare(self):
-		source = self._source.GetValue().strip()
-		if not os.path.isfile(source):
-			# Translators: shown when a tool's button is pressed without a file to send.
-			showError(self, _("Choose a file first."))
-			self._source.SetFocus()
+		# Translators: shown when a tool's button is pressed without a file to send.
+		sources = self._sources(_("Choose a file first."))
+		if sources is None:
 			return None
-		requested = self._request()
-		if requested is None:
-			return None
-		path, fields = requested
+		path, fields = self._request()
+		return [self._job(source, path, fields) for source in sources]
 
+	def _job(self, source, path, fields):
 		def send(key, cancel, file, progress, outputFormat=None):
 			query = f"?output_format={outputFormat}" if outputFormat else ""
 			return _api.postFormForAudio(path + query, key, cancel, fields, [(self.fileField, file)], progress)
 
-		def job(key, cancel, report):
+		def run(key, cancel, report):
 			if not self.choosesFormat:
 				audio, contentType = send(key, cancel, source, self.uploadProgress(report))
-				return audio, AUDIO_EXTENSIONS.get(contentType.split(";")[0].strip().lower(), "mp3")
+				extension = AUDIO_EXTENSIONS.get(contentType.split(";")[0].strip().lower(), "mp3")
+				return _saveTemp(audio, extension), None
 			folder = tempfile.mkdtemp(prefix="elevenlabs-") if self.splitsLongFiles else None
 			try:
 				parts = (_splitRecording(source, folder) if folder else []) or [source]
@@ -1735,12 +1959,19 @@ class _FileAudioTab(_AudioToolTab):
 					else:
 						data = request(outputFormat)
 					audio.append(data)
-				return _audioResult(audio, outputFormat)
+				return _audioResult(audio, outputFormat), None
 			finally:
 				if folder:
 					shutil.rmtree(folder, ignore_errors=True)
 
-		return job, _("Sending the file to ElevenLabs...")
+		return _Job(
+			run,
+			_("Sending the file to ElevenLabs..."),
+			label=os.path.basename(source),
+			# Named after the file it was made from, without overwriting it.
+			name=f"{_sourceName(source)} - ElevenLabs",
+			source=source,
+		)
 
 
 class _VoiceChangerTab(_FileAudioTab):
@@ -1755,8 +1986,8 @@ class _VoiceChangerTab(_FileAudioTab):
 
 	def makeControls(self):
 		helper = self.helper
-		# Translators: label of the box for the audio file a tool sends to ElevenLabs.
-		self._source = self._addFileBox(_("Audio &file:"))
+		# Translators: label of the box for the audio files a tool sends to ElevenLabs.
+		self._addFileBox(_("Audio &files, one per line:"))
 		self._voice = _VoiceChoice(self, _("&Voice:"))
 		self._modelIds = []
 		self._modelList = helper.addLabeledControl(_("&Model:"), wx.Choice, choices=[])
@@ -1894,7 +2125,7 @@ class _VoiceChangerTab(_FileAudioTab):
 
 
 class _VoiceIsolatorTab(_FileAudioTab):
-	"""Takes the speech out of an audio or video file, without background noise and music."""
+	"""Takes the speech out of audio or video files, without background noise and music."""
 
 	# Translators: the tab in the ElevenLabs Tools dialog that removes background noise from speech.
 	title = _("Voice isolator")
@@ -1902,8 +2133,8 @@ class _VoiceIsolatorTab(_FileAudioTab):
 	choosesFormat = False
 
 	def makeControls(self):
-		# Translators: label of the box for the audio or video file to take the speech from.
-		self._source = self._addFileBox(_("Audio or video &file:"))
+		# Translators: label of the box for the audio or video files to take the speech from.
+		self._addFileBox(_("Audio or video &files, one per line:"))
 		# Translators: button that sends the file to ElevenLabs to take the speech out of it.
 		self._addJobControls(_("&Isolate voice"))
 		self._addAudioResult()
@@ -1979,17 +2210,17 @@ class _SoundEffectsTab(_AudioToolTab):
 		if options["influence"] != SOUND_EFFECT_INFLUENCE:
 			payload["prompt_influence"] = options["influence"] / 100
 
-		def job(key, cancel, report):
+		def run(key, cancel, report):
 			def request(outputFormat):
 				return _api.postJsonForAudio(
 					f"/v1/sound-generation?output_format={outputFormat}", key, cancel, payload
 				)[0]
 
 			audio, outputFormat = _requestAudio(self.account, request)
-			return _audioResult([audio], outputFormat)
+			return _audioResult([audio], outputFormat), None
 
 		# Translators: shown and spoken while ElevenLabs makes the sound effect.
-		return job, _("Generating the sound...")
+		return [_Job(run, _("Generating the sound..."))]
 
 
 def _dubFailed(item):
@@ -1997,14 +2228,14 @@ def _dubFailed(item):
 	error = item.get("error") or {}
 	reason = error.get("message") or ""
 	if _api.isOutOfCredits(error.get("code"), reason):
-		return _ToolFailed(_creditsMessage(reason, isFile=True))
+		return _ToolFailed(_creditsMessage(reason, isFile=True), outOfCredits=True)
 	# Translators: shown when ElevenLabs couldn't dub a file; its reason follows.
 	return _ToolFailed(" ".join((_("ElevenLabs could not dub the file."), reason)).strip())
 
 
 class _DubbingTab(_AudioToolTab):
-	"""Dubs the speech in an audio or video file, or a link to one, into another language.
-	ElevenLabs makes a dubbing project of it, which this follows until the dubbed audio
+	"""Dubs the speech in audio or video files, or links to them, into another language.
+	ElevenLabs makes a dubbing project of each, which this follows until the dubbed audio
 	track and its subtitles can be fetched. The project stays on the account."""
 
 	# Translators: the tab in the ElevenLabs Tools dialog that dubs a recording into another language.
@@ -2014,7 +2245,7 @@ class _DubbingTab(_AudioToolTab):
 	def makeControls(self):
 		helper = self.helper
 		saved = _settings.get("dubbing") or {}
-		self._source = self._addFileBox(_("Audio or video &file, or a link to one:"))
+		self._addFileBox(_("Audio or video &files, or links to them, one per line:"))
 		languages = _languages()
 		self._sourceIds = [langId for langId, name in languages]
 		self._sourceList = helper.addLabeledControl(
@@ -2055,8 +2286,6 @@ class _DubbingTab(_AudioToolTab):
 		self._termsBox = helper.addLabeledControl(_("Words to l&isten for, separated by commas:"), wx.TextCtrl)
 		self._termsBox.SetValue(saved.get("terms") or "")
 		self._enableOptions()
-		# The language of the last dub, for the name it's saved under.
-		self._target = self._targetIds[self._targetList.GetSelection()]
 		# Translators: button that sends the file or link to ElevenLabs to be dubbed.
 		self._addJobControls(_("&Dub"))
 		self._addAudioResult()
@@ -2064,25 +2293,18 @@ class _DubbingTab(_AudioToolTab):
 		# Translators: button that saves the subtitles of a dub.
 		self._subtitlesButton = buttons.addButton(self, label=_("Save s&ubtitles..."))
 		self._subtitlesButton.Bind(wx.EVT_BUTTON, self._onSaveSubtitles)
-		self._subtitlesPath = None
-		self._subtitlesButton.Disable()
 
 	def _enableOptions(self):
 		# Only v2 and later take how similar the speakers are.
 		self._similarity.Enable(self._modelIds[self._modelList.GetSelection()] != "dubbing_v1")
 
-	def defaultName(self):
-		# Named after the file and the language, without overwriting the file.
-		source = self._source.GetValue().strip()
-		name = os.path.splitext(os.path.basename(source))[0] if os.path.isfile(source) else "ElevenLabs"
-		return f"{name} - {self._target}"
+	def _showResult(self):
+		super()._showResult()
+		self._subtitlesButton.Enable(self._result is not None and self._result.data[1] is not None)
 
 	def _prepare(self):
-		source = self._source.GetValue().strip()
-		isLink = re.match(r"https?://", source, re.IGNORECASE) is not None
-		if not source or not (isLink or os.path.isfile(source)):
-			showError(self, _("Choose an audio or video file, or enter a link to one."))
-			self._source.SetFocus()
+		sources = self._sources(_("Choose an audio or video file, or enter a link to one."), links=True)
+		if sources is None:
 			return None
 		options = {
 			"source": self._sourceIds[self._sourceList.GetSelection()],
@@ -2093,29 +2315,28 @@ class _DubbingTab(_AudioToolTab):
 		}
 		with _settings.editing() as settings:
 			settings["dubbing"] = options
-		self._target = options["target"]
 		fields = [("model_id", options["model"])]
-		similarity = options["similarity"] if self._similarity.IsEnabled() else DUBBING_SIMILARITY
-		# The project can make its first language target itself, but only with the usual similarity.
-		withProject = similarity == DUBBING_SIMILARITY
-		if withProject:
-			fields.append(("target_language", options["target"]))
 		if options["source"] != "auto":
 			fields.append(("source_language", options["source"]))
 		fields.extend(("keyterms", term) for term in _terms(options["terms"]))
-		files = []
-		if isLink:
-			fields.append(("source_url", source))
-		else:
-			files.append(("file", source))
+		similarity = options["similarity"] if self._similarity.IsEnabled() else DUBBING_SIMILARITY
+		return [self._job(source, fields, options["target"], similarity) for source in sources]
 
-		def job(key, cancel, report):
+	def _job(self, source, fields, targetLanguage, similarity):
+		isLink = _isLink(source)
+		# The project can make its first language target itself, but only with the usual similarity.
+		withProject = similarity == DUBBING_SIMILARITY
+		fields = fields + ([("target_language", targetLanguage)] if withProject else [])
+		fields += [("source_url", source)] if isLink else []
+		files = [] if isLink else [("file", source)]
+
+		def run(key, cancel, report):
 			project = _api.postForm("/v1/dubbing/project", key, cancel, fields, files, self.uploadProgress(report))
 			projectId = project["project_id"]
 			log.info(f"ElevenLabs: dubbing project {projectId} created")
 			if not withProject:
 				target = _api.postJson(f"/v1/dubbing/project/{projectId}/language", key, cancel, {
-					"target_language": options["target"],
+					"target_language": targetLanguage,
 					"voice_settings": {"cloning_strength": similarity},
 				})
 				project["language_ids"] = [target["language_id"]]
@@ -2125,13 +2346,13 @@ class _DubbingTab(_AudioToolTab):
 				raise _dubFailed(target)
 			# Translators: shown and spoken while a finished dub is fetched from ElevenLabs.
 			report(0, _("Downloading the result..."))
-			audioPath = self._tempPath("flac")
+			audioPath = _tempPath("flac")
 			_api.download(outputs["lossless_audio"], audioPath, cancel, lambda got, total: report(
 				got * 100 // total if total else 100
 			))
 			subtitlesPath = None
 			if outputs.get("subtitles"):
-				subtitlesPath = self._tempPath("vtt")
+				subtitlesPath = _tempPath("vtt")
 				try:
 					_api.download(outputs["subtitles"], subtitlesPath, cancel)
 				except _api.ApiError as e:
@@ -2140,16 +2361,14 @@ class _DubbingTab(_AudioToolTab):
 					subtitlesPath = None
 			return audioPath, subtitlesPath
 
-		return job, (
-			_("Sending the link to ElevenLabs...") if isLink
-			else _("Sending the file to ElevenLabs...")
+		return _Job(
+			run,
+			_("Sending the link to ElevenLabs...") if isLink else _("Sending the file to ElevenLabs..."),
+			label=source if isLink else os.path.basename(source),
+			# Named after the file and the language, without overwriting the file.
+			name=f"{_sourceName(source)} - {targetLanguage}",
+			source=source,
 		)
-
-	@staticmethod
-	def _tempPath(extension):
-		handle, path = tempfile.mkstemp(prefix="elevenlabs-", suffix=f".{extension}")
-		os.close(handle)
-		return path
 
 	@staticmethod
 	def _followDub(key, cancel, report, project):
@@ -2187,29 +2406,13 @@ class _DubbingTab(_AudioToolTab):
 			if target is None:
 				project = _api.getJson(f"/v1/dubbing/project/{projectId}", key)
 
-	def _onResult(self, result):
-		audioPath, subtitlesPath = result
-		self._removeAudio()
-		self._removeSubtitles()
-		self._subtitlesPath = subtitlesPath
-		self._subtitlesButton.Enable(subtitlesPath is not None)
-		self._setAudio(audioPath)
-
-	def _removeSubtitles(self):
-		if self._subtitlesPath is not None:
-			try:
-				os.remove(self._subtitlesPath)
-			except OSError:
-				log.debugWarning(f"ElevenLabs: could not remove {self._subtitlesPath}", exc_info=True)
-			self._subtitlesPath = None
-			self._subtitlesButton.Disable()
-
 	def _onSaveSubtitles(self, evt):
+		result = self._result
 		dialog = wx.FileDialog(
 			self,
 			# Translators: title of the dialog saving the subtitles of a dub.
 			_("Save subtitles"),
-			defaultFile=f"{self.defaultName()}.vtt",
+			defaultFile=f"{result.name}.vtt",
 			wildcard="WebVTT (*.vtt)|*.vtt",
 			style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT,
 		)
@@ -2220,15 +2423,11 @@ class _DubbingTab(_AudioToolTab):
 		finally:
 			dialog.Destroy()
 		try:
-			shutil.copyfile(self._subtitlesPath, path)
+			shutil.copyfile(result.data[1], path)
 		except OSError:
 			self._saveFailed(path)
 			return
 		ui.message(_("Saved"))
-
-	def terminate(self):
-		super().terminate()
-		self._removeSubtitles()
 
 
 # The tools' tabs, in the order they're shown.

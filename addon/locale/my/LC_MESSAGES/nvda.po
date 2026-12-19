@@ -437,9 +437,9 @@ msgstr "ဖိုင်ကို သိမ်း၍ မရပါ။ အသေး
 msgid "Speech to text"
 msgstr "စကားမှ စာသား"
 
-#. Translators: label of the box for the file or link to transcribe.
-msgid "Audio or video &file, or a link to one:"
-msgstr "အသံ သို့မဟုတ် ဗီဒီယို &ဖိုင်၊ သို့မဟုတ် ၎င်း၏ လင့်ခ်:"
+#. Translators: label of the box for the files or links to transcribe or dub.
+msgid "Audio or video &files, or links to them, one per line:"
+msgstr "အသံ သို့မဟုတ် ဗီဒီယို &ဖိုင်များ၊ သို့မဟုတ် ၎င်းတို့၏ လင့်ခ်များ၊ တစ်ကြောင်းလျှင် တစ်ခု:"
 
 #. Translators: label of the box choosing a tool's model.
 msgid "&Model:"
@@ -593,9 +593,9 @@ msgstr "အသံကို ဖွင့်၍ မရပါ။ အသေးစိ
 msgid "Voice changer"
 msgstr "အသံပြောင်းစနစ်"
 
-#. Translators: label of the box for the audio file a tool sends to ElevenLabs.
-msgid "Audio &file:"
-msgstr "အသံ&ဖိုင်:"
+#. Translators: label of the box for the audio files a tool sends to ElevenLabs.
+msgid "Audio &files, one per line:"
+msgstr "&အသံဖိုင်များ၊ တစ်ကြောင်းလျှင် တစ်ခု:"
 
 #. Translators: checkbox that removes background noise from the recording before its voice is changed.
 msgid "&Remove background noise"
@@ -681,9 +681,9 @@ msgstr "&စည်းချက် အားကောင်းမှု ရာခ
 msgid "Voice isolator"
 msgstr "အသံခွဲထုတ်စနစ်"
 
-#. Translators: label of the box for the audio or video file to take the speech from.
-msgid "Audio or video &file:"
-msgstr "အသံ သို့မဟုတ် ဗီဒီယို &ဖိုင်:"
+#. Translators: label of the box for the audio or video files to take the speech from.
+msgid "Audio or video &files, one per line:"
+msgstr "အသံ သို့မဟုတ် ဗီဒီယို &ဖိုင်များ၊ တစ်ကြောင်းလျှင် တစ်ခု:"
 
 #. Translators: button that sends the file to ElevenLabs to take the speech out of it.
 msgid "&Isolate voice"
@@ -804,3 +804,35 @@ msgstr "ဤဖိုင်ကို လုပ်ဆောင်ရန် သင�
 #. Translators: shown when the account has too few credits for a text or a sound effect; ElevenLabs' explanation follows.
 msgid "There aren't enough credits on your ElevenLabs account for this. Add more, or wait a moment if automatic top-up is on, and try again."
 msgstr "ဤအရာအတွက် သင့် ElevenLabs အကောင့်တွင် ခရက်ဒစ် မလုံလောက်ပါ။ ထပ်ထည့်ပါ၊ သို့မဟုတ် အလိုအလျောက် ဖြည့်တင်းမှု ဖွင့်ထားပါက ခဏစောင့်ပြီး ထပ်ကြိုးစားပါ။"
+
+#. Translators: shown before a list of the lines in the file box that aren't files, or links if allowed.
+msgid "These can't be used:"
+msgstr "ဤအရာများကို အသုံးမပြုနိုင်ပါ:"
+
+#. Translators: label of the list choosing which of several results to play, read or save.
+msgid "Res&ults:"
+msgstr "ရ&လဒ်များ:"
+
+#. Translators: button that saves all of a tool's results in a folder.
+msgid "Sav&e all..."
+msgstr "အားလုံး &သိမ်းရန်..."
+
+#. Translators: asked when a tool is started again while results of several files aren't saved.
+msgid "Some results haven't been saved and will be replaced. Continue?"
+msgstr "ရလဒ်အချို့ကို မသိမ်းရသေးဘဲ အစားထိုးခံရပါမည်။ ဆက်လုပ်မလား?"
+
+#. Translators: shown and spoken as each of several files is started, e.g. "2 of 5: interview.mp3".
+msgid "{number} of {total}: {name}"
+msgstr "{total} ခုအနက် {number}: {name}"
+
+#. Translators: shown when some of several files failed or weren't tried; the reasons follow.
+msgid "Done: {done} of {total}. The rest are still listed, so you can try them again."
+msgstr "ပြီးပါပြီ: {total} ခုအနက် {done} ခု။ ကျန်သည်များ စာရင်းတွင် ရှိနေသေးသဖြင့် ထပ်ကြိုးစားနိုင်ပါသည်။"
+
+#. Translators: title of the dialog choosing the folder to save all results in.
+msgid "Choose a folder for the results"
+msgstr "ရလဒ်များအတွက် ဖိုင်တွဲတစ်ခု ရွေးပါ"
+
+#. Translators: label of the list choosing which of several opened text files to show.
+msgid "Text f&ile:"
+msgstr "&စာသားဖိုင်:"

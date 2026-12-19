@@ -77,9 +77,17 @@ If Windows can't play a result inside NVDA, "Play" opens it in your default play
 
 If your account doesn't have enough credits for something, the tool says so. ElevenLabs doesn't let the add-on see whether automatic top-up is on, so the add-on never holds a file back itself: it always sends it, and lets ElevenLabs decide.
 
+### Several files at once
+
+All the tools but Sound effects can process several files, one at a time. Choose them together with "Browse...", or type or paste one path on each line. For Speech to text and Dubbing, a line can also be a link. NVDA tells you which file is being processed. In Text to audio, choose several files with "Open text file...", and a "Text file" list lets you switch between them to read or change them first.
+
+Each file gets its own result. Choose between them in the "Results" list, or save them all in a folder with "Save all...", which never overwrites files that are already there. Transcripts are then saved both as text and as subtitles.
+
+If a file fails, the others are still processed, unless the account runs out of credits or the API key is refused. Afterwards, only the files that aren't done are left in the box, so you can try again without paying twice for the rest. The same goes if you press "Stop".
+
 ### Speech to text
 
-The Speech to text tab writes down what is said in an audio or video file. Choose the file with "Browse...", or type its path or a link to it, such as a YouTube video, and press "Transcribe" or Enter. The language is detected by itself, but choosing it may make the transcript more accurate. "Mark speakers" puts each speaker's turn on a line of its own, such as "Speaker 1: ...", "Mark sounds such as laughter" adds sounds in brackets, and "Leave out filler words" drops words such as "um" and false starts. The choices are remembered for next time.
+The Speech to text tab writes down what is said in an audio or video file. Choose the file with "Browse...", or type its path or a link to it, such as a YouTube video, and press "Transcribe". The language is detected by itself, but choosing it may make the transcript more accurate. "Mark speakers" puts each speaker's turn on a line of its own, such as "Speaker 1: ...", "Mark sounds such as laughter" adds sounds in brackets, and "Leave out filler words" drops words such as "um" and false starts. The choices are remembered for next time.
 
 With "Mark speakers" checked, you can also set the number of speakers, which is the most there can be, and use the speakers' names instead of their numbers where ElevenLabs can tell them from what is said. "Write numbers as" chooses between digits and words, with Scribe v3 only. Under "Words to listen for", enter names and terms ElevenLabs should recognize, separated by commas. ElevenLabs charges 20% extra for a transcript when you use this.
 

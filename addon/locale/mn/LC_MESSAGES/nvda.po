@@ -436,9 +436,9 @@ msgstr "Файлыг хадгалж чадсангүй. Дэлгэрэнгүйг
 msgid "Speech to text"
 msgstr "Яриаг текст болгох"
 
-#. Translators: label of the box for the file or link to transcribe.
-msgid "Audio or video &file, or a link to one:"
-msgstr "Аудио эсвэл видео &файл, эсвэл түүний холбоос:"
+#. Translators: label of the box for the files or links to transcribe or dub.
+msgid "Audio or video &files, or links to them, one per line:"
+msgstr "Аудио эсвэл видео &файлууд, эсвэл тэдгээрийн холбоосууд, мөр бүрд нэг:"
 
 #. Translators: label of the box choosing a tool's model.
 msgid "&Model:"
@@ -592,9 +592,9 @@ msgstr "Аудиог тоглуулж чадсангүй. Дэлгэрэнгүй
 msgid "Voice changer"
 msgstr "Хоолой солигч"
 
-#. Translators: label of the box for the audio file a tool sends to ElevenLabs.
-msgid "Audio &file:"
-msgstr "Аудио &файл:"
+#. Translators: label of the box for the audio files a tool sends to ElevenLabs.
+msgid "Audio &files, one per line:"
+msgstr "Аудио &файлууд, мөр бүрд нэг:"
 
 #. Translators: checkbox that removes background noise from the recording before its voice is changed.
 msgid "&Remove background noise"
@@ -680,9 +680,9 @@ msgstr "Х&эмнэлийн хүч хувиар:"
 msgid "Voice isolator"
 msgstr "Хоолой ялгагч"
 
-#. Translators: label of the box for the audio or video file to take the speech from.
-msgid "Audio or video &file:"
-msgstr "Аудио эсвэл видео &файл:"
+#. Translators: label of the box for the audio or video files to take the speech from.
+msgid "Audio or video &files, one per line:"
+msgstr "Аудио эсвэл видео &файлууд, мөр бүрд нэг:"
 
 #. Translators: button that sends the file to ElevenLabs to take the speech out of it.
 msgid "&Isolate voice"
@@ -803,3 +803,35 @@ msgstr "Энэ файлыг боловсруулахад таны ElevenLabs б�
 #. Translators: shown when the account has too few credits for a text or a sound effect; ElevenLabs' explanation follows.
 msgid "There aren't enough credits on your ElevenLabs account for this. Add more, or wait a moment if automatic top-up is on, and try again."
 msgstr "Үүнд таны ElevenLabs бүртгэлд кредит хүрэлцэхгүй байна. Кредит нэмнэ үү, эсвэл автомат цэнэглэлт асаалттай бол түр хүлээгээд дахин оролдоно уу."
+
+#. Translators: shown before a list of the lines in the file box that aren't files, or links if allowed.
+msgid "These can't be used:"
+msgstr "Эдгээрийг ашиглах боломжгүй:"
+
+#. Translators: label of the list choosing which of several results to play, read or save.
+msgid "Res&ults:"
+msgstr "&Үр дүн:"
+
+#. Translators: button that saves all of a tool's results in a folder.
+msgid "Sav&e all..."
+msgstr "Бүгди&йг хадгалах..."
+
+#. Translators: asked when a tool is started again while results of several files aren't saved.
+msgid "Some results haven't been saved and will be replaced. Continue?"
+msgstr "Зарим үр дүн хадгалагдаагүй бөгөөд солигдоно. Үргэлжлүүлэх үү?"
+
+#. Translators: shown and spoken as each of several files is started, e.g. "2 of 5: interview.mp3".
+msgid "{number} of {total}: {name}"
+msgstr "{total}-аас {number}: {name}"
+
+#. Translators: shown when some of several files failed or weren't tried; the reasons follow.
+msgid "Done: {done} of {total}. The rest are still listed, so you can try them again."
+msgstr "Дууссан: {total}-аас {done}. Үлдсэн нь жагсаалтад хэвээр байгаа тул дахин оролдож болно."
+
+#. Translators: title of the dialog choosing the folder to save all results in.
+msgid "Choose a folder for the results"
+msgstr "Үр дүнд зориулж хавтас сонгоно уу"
+
+#. Translators: label of the list choosing which of several opened text files to show.
+msgid "Text f&ile:"
+msgstr "Текст &файл:"

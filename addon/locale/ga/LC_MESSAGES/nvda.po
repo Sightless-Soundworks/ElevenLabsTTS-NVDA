@@ -437,9 +437,9 @@ msgstr "Níorbh fhéidir an comhad a shábháil. Féach ar loga NVDA le haghaidh
 msgid "Speech to text"
 msgstr "Caint go téacs"
 
-#. Translators: label of the box for the file or link to transcribe.
-msgid "Audio or video &file, or a link to one:"
-msgstr "&Comhad fuaime nó físe, nó nasc chuige:"
+#. Translators: label of the box for the files or links to transcribe or dub.
+msgid "Audio or video &files, or links to them, one per line:"
+msgstr "Comhaid fuaime &nó físe, nó naisc chucu, ceann in aghaidh na líne:"
 
 #. Translators: label of the box choosing a tool's model.
 msgid "&Model:"
@@ -593,9 +593,9 @@ msgstr "Níorbh fhéidir an fhuaim a sheinm. Féach ar loga NVDA le haghaidh son
 msgid "Voice changer"
 msgstr "Malartóir gutha"
 
-#. Translators: label of the box for the audio file a tool sends to ElevenLabs.
-msgid "Audio &file:"
-msgstr "&Comhad fuaime:"
+#. Translators: label of the box for the audio files a tool sends to ElevenLabs.
+msgid "Audio &files, one per line:"
+msgstr "Comhaid &fuaime, ceann in aghaidh na líne:"
 
 #. Translators: checkbox that removes background noise from the recording before its voice is changed.
 msgid "&Remove background noise"
@@ -681,9 +681,9 @@ msgstr "Neart na &rithime faoin gcéad:"
 msgid "Voice isolator"
 msgstr "Leithlisitheoir gutha"
 
-#. Translators: label of the box for the audio or video file to take the speech from.
-msgid "Audio or video &file:"
-msgstr "&Comhad fuaime nó físe:"
+#. Translators: label of the box for the audio or video files to take the speech from.
+msgid "Audio or video &files, one per line:"
+msgstr "Comhaid &fuaime nó físe, ceann in aghaidh na líne:"
 
 #. Translators: button that sends the file to ElevenLabs to take the speech out of it.
 msgid "&Isolate voice"
@@ -804,3 +804,35 @@ msgstr "Níl go leor creidmheasanna i do chuntas ElevenLabs chun an comhad seo a
 #. Translators: shown when the account has too few credits for a text or a sound effect; ElevenLabs' explanation follows.
 msgid "There aren't enough credits on your ElevenLabs account for this. Add more, or wait a moment if automatic top-up is on, and try again."
 msgstr "Níl go leor creidmheasanna i do chuntas ElevenLabs chuige seo. Cuir tuilleadh leis, nó fan nóiméad má tá athlíonadh uathoibríoch ar siúl, agus bain triail eile as."
+
+#. Translators: shown before a list of the lines in the file box that aren't files, or links if allowed.
+msgid "These can't be used:"
+msgstr "Ní féidir iad seo a úsáid:"
+
+#. Translators: label of the list choosing which of several results to play, read or save.
+msgid "Res&ults:"
+msgstr "To&rthaí:"
+
+#. Translators: button that saves all of a tool's results in a folder.
+msgid "Sav&e all..."
+msgstr "Sábháil gach &ceann..."
+
+#. Translators: asked when a tool is started again while results of several files aren't saved.
+msgid "Some results haven't been saved and will be replaced. Continue?"
+msgstr "Níor sábháladh roinnt torthaí agus cuirfear cinn eile ina n-áit. Lean ar aghaidh?"
+
+#. Translators: shown and spoken as each of several files is started, e.g. "2 of 5: interview.mp3".
+msgid "{number} of {total}: {name}"
+msgstr "{number} as {total}: {name}"
+
+#. Translators: shown when some of several files failed or weren't tried; the reasons follow.
+msgid "Done: {done} of {total}. The rest are still listed, so you can try them again."
+msgstr "Críochnaithe: {done} as {total}. Tá an chuid eile fós ar an liosta, mar sin is féidir leat triail eile a bhaint astu."
+
+#. Translators: title of the dialog choosing the folder to save all results in.
+msgid "Choose a folder for the results"
+msgstr "Roghnaigh fillteán do na torthaí"
+
+#. Translators: label of the list choosing which of several opened text files to show.
+msgid "Text f&ile:"
+msgstr "Com&had téacs:"

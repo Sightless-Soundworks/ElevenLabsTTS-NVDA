@@ -435,9 +435,9 @@ msgstr "Dosya kaydedilemedi. Ayrıntılar için NVDA günlüğüne bakın."
 msgid "Speech to text"
 msgstr "Konuşmadan metne"
 
-#. Translators: label of the box for the file or link to transcribe.
-msgid "Audio or video &file, or a link to one:"
-msgstr "Ses veya video &dosyası ya da ona bir bağlantı:"
+#. Translators: label of the box for the files or links to transcribe or dub.
+msgid "Audio or video &files, or links to them, one per line:"
+msgstr "Ses veya video &dosyaları ya da bunlara bağlantılar, her satırda bir tane:"
 
 #. Translators: label of the box choosing a tool's model.
 msgid "&Model:"
@@ -591,9 +591,9 @@ msgstr "Ses çalınamadı. Ayrıntılar için NVDA günlüğüne bakın."
 msgid "Voice changer"
 msgstr "Ses değiştirici"
 
-#. Translators: label of the box for the audio file a tool sends to ElevenLabs.
-msgid "Audio &file:"
-msgstr "Ses &dosyası:"
+#. Translators: label of the box for the audio files a tool sends to ElevenLabs.
+msgid "Audio &files, one per line:"
+msgstr "Ses dosyaları, &her satırda bir tane:"
 
 #. Translators: checkbox that removes background noise from the recording before its voice is changed.
 msgid "&Remove background noise"
@@ -679,9 +679,9 @@ msgstr "Kadans gü&cü (yüzde):"
 msgid "Voice isolator"
 msgstr "Ses yalıtıcı"
 
-#. Translators: label of the box for the audio or video file to take the speech from.
-msgid "Audio or video &file:"
-msgstr "Ses veya video &dosyası:"
+#. Translators: label of the box for the audio or video files to take the speech from.
+msgid "Audio or video &files, one per line:"
+msgstr "Ses veya video &dosyaları, her satırda bir tane:"
 
 #. Translators: button that sends the file to ElevenLabs to take the speech out of it.
 msgid "&Isolate voice"
@@ -802,3 +802,35 @@ msgstr "ElevenLabs hesabınızda bu dosyayı işlemek için yeterli kredi yok. K
 #. Translators: shown when the account has too few credits for a text or a sound effect; ElevenLabs' explanation follows.
 msgid "There aren't enough credits on your ElevenLabs account for this. Add more, or wait a moment if automatic top-up is on, and try again."
 msgstr "ElevenLabs hesabınızda bunun için yeterli kredi yok. Kredi ekleyin ya da otomatik yükleme açıksa biraz bekleyin ve yeniden deneyin."
+
+#. Translators: shown before a list of the lines in the file box that aren't files, or links if allowed.
+msgid "These can't be used:"
+msgstr "Bunlar kullanılamaz:"
+
+#. Translators: label of the list choosing which of several results to play, read or save.
+msgid "Res&ults:"
+msgstr "Sonuçla&r:"
+
+#. Translators: button that saves all of a tool's results in a folder.
+msgid "Sav&e all..."
+msgstr "&Tümünü kaydet..."
+
+#. Translators: asked when a tool is started again while results of several files aren't saved.
+msgid "Some results haven't been saved and will be replaced. Continue?"
+msgstr "Bazı sonuçlar kaydedilmedi ve yenileriyle değiştirilecek. Devam edilsin mi?"
+
+#. Translators: shown and spoken as each of several files is started, e.g. "2 of 5: interview.mp3".
+msgid "{number} of {total}: {name}"
+msgstr "{number} / {total}: {name}"
+
+#. Translators: shown when some of several files failed or weren't tried; the reasons follow.
+msgid "Done: {done} of {total}. The rest are still listed, so you can try them again."
+msgstr "Tamamlanan: {done} / {total}. Kalanlar hâlâ listede, bu nedenle yeniden deneyebilirsiniz."
+
+#. Translators: title of the dialog choosing the folder to save all results in.
+msgid "Choose a folder for the results"
+msgstr "Sonuçlar için bir klasör seçin"
+
+#. Translators: label of the list choosing which of several opened text files to show.
+msgid "Text f&ile:"
+msgstr "Meti&n dosyası:"
