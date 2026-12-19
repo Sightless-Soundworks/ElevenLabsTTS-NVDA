@@ -80,9 +80,9 @@ def _startCheck(manual):
 
 
 def _check(manual):
-	addon = addonHandler.getCodeAddon()
-	current = addon.manifest["version"]
 	try:
+		addon = addonHandler.getCodeAddon()
+		current = addon.manifest["version"]
 		release = _latestRelease(addon.name)
 	except Exception:
 		_busy.release()

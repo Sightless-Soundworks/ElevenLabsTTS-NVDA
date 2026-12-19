@@ -1,3 +1,6 @@
+V3.1.1 (12/19/2026):
+Small fix to the update check.
+
 V3.1 (12/19/2026):
 You can now upload multiple files for processing on each tab in the ElevenLabs Tools dialog that supports uploading of files.
 More settings are now available on some tabs in the ElevenLabs Tools dialog.
