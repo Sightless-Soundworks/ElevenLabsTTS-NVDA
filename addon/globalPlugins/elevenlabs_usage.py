@@ -14,6 +14,7 @@ import threading
 import time
 from urllib import request as urlrequest
 
+import core
 import globalPluginHandler
 import globalVars
 import queueHandler
@@ -417,6 +418,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				# NVDA may be exiting, with the menu already gone.
 				log.debugWarning("ElevenLabs: could not remove the Tools menu item", exc_info=True)
 			self._toolsMenuItem = None
+		# Reloading the plugins also ends up here, but leaves the dialog and its results alone.
+		if getattr(core, "_hasShutdownBeenTriggered", True):
+			_tools.closeForExit()
 		super().terminate()
 
 	def _onTools(self, evt):

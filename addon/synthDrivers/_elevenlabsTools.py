@@ -141,6 +141,12 @@ def show():
 		gui.mainFrame.postPopup()
 
 
+def closeForExit():
+	"""Closes the dialog without asking, as a question would keep NVDA from exiting."""
+	if _dialog:
+		_dialog.close()
+
+
 def confirm(parent, message):
 	"""True if the user answers yes to message."""
 	if MessageDialog is not None:
@@ -1944,10 +1950,16 @@ class ToolsDialog(wx.Dialog):
 		return True
 
 	def _onClose(self, evt):
+		# NVDA asks every window to close as it exits, also this one once it's closed.
+		if _dialog is self and self._canClose():
+			self.close()
+
+	def close(self):
+		"""Stops the jobs and closes the dialog without asking."""
 		global _dialog
-		if not self._canClose():
-			return
 		_dialog = None
-		for tab in self._tabs():
-			tab.terminate()
-		self.Destroy()
+		try:
+			for tab in self._tabs():
+				tab.terminate()
+		finally:
+			self.Destroy()
