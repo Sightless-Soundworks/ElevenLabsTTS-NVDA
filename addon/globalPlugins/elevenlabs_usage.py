@@ -296,6 +296,11 @@ class ElevenLabsSettingsPanel(SettingsPanel):
 		self._voiceTypeList.SetSelection(
 			self._voiceTypeIds.index(voiceTypes) if voiceTypes in self._voiceTypeIds else 0
 		)
+		# Translators: checkbox in the ElevenLabs TTS settings for checking for a new version as NVDA starts.
+		self._updateCheck = helper.addItem(
+			wx.CheckBox(self, label=_("&Automatically check for updates when NVDA starts"))
+		)
+		self._updateCheck.SetValue(_settings.get("checkForUpdates", True) is not False)
 		# Translators: button in the ElevenLabs TTS settings that checks for a new version of the add-on.
 		updateButton = helper.addItem(wx.Button(self, label=_("Check for &updates...")))
 		updateButton.Bind(wx.EVT_BUTTON, lambda evt: _update.check())
@@ -388,6 +393,10 @@ class ElevenLabsSettingsPanel(SettingsPanel):
 			synth = _elevenLabs()
 			if synth is not None:
 				synth.voiceTypesChanged()
+		checkForUpdates = self._updateCheck.GetValue()
+		if checkForUpdates != (_settings.get("checkForUpdates", True) is not False):
+			with _settings.editing() as settings:
+				settings["checkForUpdates"] = checkForUpdates
 		keyId, keyName = self._selectedKey()
 		if keyId is not None and keyId != _settings.activeKeyId() and not _settings.setActiveKey(keyId):
 			# Translators: shown when the chosen API key can't be put in use.

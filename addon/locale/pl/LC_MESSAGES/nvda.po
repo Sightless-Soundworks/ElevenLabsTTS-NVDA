@@ -338,6 +338,10 @@ msgstr "Wersji {version} ElevenLabs TTS nie można używać z tą wersją NVDA."
 msgid "The update could not be installed. See the NVDA log for details."
 msgstr "Nie udało się zainstalować aktualizacji. Szczegóły znajdziesz w dzienniku NVDA."
 
+#. Translators: checkbox in the ElevenLabs TTS settings for checking for a new version as NVDA starts.
+msgid "&Automatically check for updates when NVDA starts"
+msgstr "Au&tomatycznie sprawdzaj aktualizacje przy uruchamianiu NVDA"
+
 #. Translators: button in the ElevenLabs TTS settings that checks for a new version of the add-on.
 msgid "Check for &updates..."
 msgstr "Sprawdź &aktualizacje..."

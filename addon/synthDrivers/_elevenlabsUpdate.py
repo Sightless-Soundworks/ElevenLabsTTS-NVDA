@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 # Looks for a newer version of the add-on among its releases on GitHub, and
 # installs it if the user wants it. The download is checked against the SHA-256
-# GitHub gives for it.
+# GitHub gives for it. A version the user turns down is not offered at startup
+# again, and the check at startup can be turned off in the settings.
 #
 # The leading underscore keeps NVDA from listing this module as a synthesizer.
 
@@ -29,6 +30,7 @@ import ui
 import wx
 from addonHandler import addonVersionCheck
 from logHandler import log
+from synthDrivers import _elevenlabsSettings as _settings
 
 try:
 	# Installs _ for the add-on's own translations in locale.
@@ -57,8 +59,10 @@ _busy = threading.Lock()
 
 
 def checkAtStartup():
-	"""Checks for an update once NVDA has started, unless add-ons can't be installed."""
+	"""Checks for an update once NVDA has started, unless add-ons can't be installed or it is turned off."""
 	if globalVars.appArgs.secure or getattr(globalVars.appArgs, "launcher", False):
+		return
+	if _settings.get("checkForUpdates", True) is False:
 		return
 	timer = threading.Timer(STARTUP_DELAY, _startCheck, args=(False,))
 	timer.daemon = True
@@ -105,6 +109,11 @@ def _check(manual):
 			# Translators: spoken when the check finds no newer version of the add-on.
 			_speak(_("You have the newest version of ElevenLabs TTS."))
 		return
+	if not manual and release[0] == _settings.get("declinedUpdate"):
+		# Turned down before; offered again only when the user asks.
+		_busy.release()
+		log.debug(f"ElevenLabs: no offer; version {release[0]} was turned down.")
+		return
 	wx.CallAfter(_offer, addon.name, release, current, manual)
 
 
@@ -147,6 +156,14 @@ def _offer(name, release, current, manual):
 		# _busy must not stay held, or no check could run until NVDA restarts.
 		log.error(f"ElevenLabs: could not offer version {version}", exc_info=True)
 		installed = update = False
+	else:
+		if not installed:
+			# Turned down, it isn't offered at startup again; a yes forgets that.
+			with _settings.editing() as settings:
+				if update:
+					settings.pop("declinedUpdate", None)
+				else:
+					settings["declinedUpdate"] = version
 	if not update:
 		_busy.release()
 		if installed and manual:

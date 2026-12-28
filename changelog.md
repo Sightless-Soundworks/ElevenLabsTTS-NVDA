@@ -1,3 +1,7 @@
+V3.1.3 (12/29/2026):
+If you answer No to an update, you are no longer asked again each time NVDA starts, until a newer version is released.
+The update check when NVDA starts can now be turned off.
+
 V3.1.2 (12/28/2026):
 A downloaded update is now checked against its SHA256 checksum from GitHub before it is installed.
 Fixed a rare case where the update check could stop working until NVDA was restarted.

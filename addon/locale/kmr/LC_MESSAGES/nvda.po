@@ -340,6 +340,10 @@ msgstr "Guhertoya {version} ya ElevenLabs TTS bi vê guhertoya NVDA re nayê bik
 msgid "The update could not be installed. See the NVDA log for details."
 msgstr "Nûkirin nehat sazkirin. Ji bo hûrguliyan li tomara NVDA binêre."
 
+#. Translators: checkbox in the ElevenLabs TTS settings for checking for a new version as NVDA starts.
+msgid "&Automatically check for updates when NVDA starts"
+msgstr "Dema NVDA dest pê dike, bi&xweber li nûkirinan bigere"
+
 #. Translators: button in the ElevenLabs TTS settings that checks for a new version of the add-on.
 msgid "Check for &updates..."
 msgstr "&Li nûkirinan bigere..."
