@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
 # Looks for a newer version of the add-on among its releases on GitHub, and
-# installs it if the user wants it.
+# installs it if the user wants it. The download is checked against the SHA-256
+# GitHub gives for it.
 #
 # The leading underscore keeps NVDA from listing this module as a synthesizer.
 
 import ctypes
+import hashlib
 import importlib
 import json
 import os
@@ -47,6 +49,8 @@ DOWNLOAD_TIMEOUT = 60
 STARTUP_DELAY = 10
 # Translators: title of the messages about updating the add-on.
 UPDATE_TITLE = _("ElevenLabs TTS update")
+# How GitHub gives the SHA-256 of a release's file.
+_DIGEST = re.compile(r"sha256:([0-9a-f]{64})", re.IGNORECASE)
 
 # Held from a check until the update is installed or turned down, so they can't overlap.
 _busy = threading.Lock()
@@ -101,18 +105,19 @@ def _check(manual):
 			# Translators: spoken when the check finds no newer version of the add-on.
 			_speak(_("You have the newest version of ElevenLabs TTS."))
 		return
-	wx.CallAfter(_offer, addon.name, release[0], release[1], current, manual)
+	wx.CallAfter(_offer, addon.name, release, current, manual)
 
 
 def _latestRelease(name):
-	"""(version, download URL) of the add-on in the latest release; None if it has none."""
+	"""(version, download URL, SHA-256 or None) of the add-on in the latest release; None if it has none."""
 	with _open(RELEASE_URL, CHECK_TIMEOUT, {"Accept": "application/vnd.github+json"}) as response:
 		data = json.loads(response.read().decode("utf-8"))
 	pattern = re.compile(rf"{re.escape(name)}-(\d[\w.-]*)\.nvda-addon", re.IGNORECASE)
 	for asset in data.get("assets") or ():
 		match = pattern.fullmatch(asset.get("name") or "")
 		if match and asset.get("browser_download_url"):
-			return match.group(1), asset["browser_download_url"]
+			digest = _DIGEST.fullmatch(asset.get("digest") or "")
+			return match.group(1), asset["browser_download_url"], digest and digest.group(1).lower()
 	return None
 
 
@@ -125,28 +130,33 @@ def _versionKey(version):
 	return tuple(int(number) for number in re.findall(r"\d+", version))
 
 
-def _offer(name, version, url, current, manual):
+def _offer(name, release, current, manual):
 	"""Asks whether to update, and downloads the update if so. On the main thread."""
-	if _isInstalled(name, version):
-		# Installed already, and waiting for NVDA to restart.
+	version = release[0]
+	try:
+		installed = _isInstalled(name, version)
+		update = not installed and _ask(
+			# Translators: asked when a newer version of the add-on is available,
+			# e.g. "Version 2.3 of ElevenLabs TTS is available. You have version 2.2.1. ..."
+			_(
+				"Version {version} of ElevenLabs TTS is available. You have version {current}. "
+				"Do you want to update now?"
+			).format(version=version, current=current)
+		)
+	except Exception:
+		# _busy must not stay held, or no check could run until NVDA restarts.
+		log.error(f"ElevenLabs: could not offer version {version}", exc_info=True)
+		installed = update = False
+	if not update:
 		_busy.release()
-		if manual:
+		if installed and manual:
+			# Installed already, and waiting for NVDA to restart.
 			_promptRestart()
-		return
-	if not _ask(
-		# Translators: asked when a newer version of the add-on is available,
-		# e.g. "Version 2.3 of ElevenLabs TTS is available. You have version 2.2.1. ..."
-		_(
-			"Version {version} of ElevenLabs TTS is available. You have version {current}. "
-			"Do you want to update now?"
-		).format(version=version, current=current)
-	):
-		_busy.release()
 		return
 	# Translators: spoken while the new version of the add-on is downloaded.
 	ui.message(_("Downloading the update"))
 	threading.Thread(
-		target=_download, args=(name, version, url), name="ElevenLabsUpdateDownload", daemon=True
+		target=_download, args=(name, *release), name="ElevenLabsUpdateDownload", daemon=True
 	).start()
 
 
@@ -159,12 +169,18 @@ def _isInstalled(name, version):
 	)
 
 
-def _download(name, version, url):
+def _download(name, version, url, sha256):
 	handle, path = tempfile.mkstemp(prefix=f"{name}-{version}-", suffix=".nvda-addon")
 	os.close(handle)
 	try:
+		# Nothing is installed that can't be checked.
+		if not sha256:
+			raise ValueError(f"GitHub gives no SHA-256 for {url}")
 		with _open(url, DOWNLOAD_TIMEOUT) as response, open(path, "wb") as file:
 			shutil.copyfileobj(response, file)
+		got = _fileSha256(path)
+		if got != sha256:
+			raise ValueError(f"SHA-256 is {got}, expected {sha256}")
 	except Exception:
 		log.error(f"ElevenLabs: could not download {url}", exc_info=True)
 		_remove(path)
@@ -173,6 +189,14 @@ def _download(name, version, url):
 		wx.CallAfter(_showError, _("The update could not be downloaded. See the NVDA log for details."))
 		return
 	wx.CallAfter(_install, version, path)
+
+
+def _fileSha256(path):
+	digest = hashlib.sha256()
+	with open(path, "rb") as file:
+		for chunk in iter(lambda: file.read(65536), b""):
+			digest.update(chunk)
+	return digest.hexdigest()
 
 
 def _install(version, path):

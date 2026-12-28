@@ -1,3 +1,7 @@
+V3.1.2 (12/28/2026):
+A downloaded update is now checked against its SHA256 checksum from GitHub before it is installed.
+Fixed a rare case where the update check could stop working until NVDA was restarted.
+
 V3.1.1 (12/19/2026):
 Small fix to the update check.
 

@@ -138,7 +138,7 @@ The project stays on your ElevenLabs account, where you can edit the dub on the 
 
 ## Updates
 
-As NVDA starts, the add-on checks whether a newer version has been released on GitHub, and if so, asks whether you want to update. If you answer Yes, the new version is downloaded and installed, the downloaded file is deleted, and NVDA offers to restart so the new version is used. You can also check at any time with the "Check for updates..." button in the ElevenLabs TTS category of NVDA's settings.
+As NVDA starts, the add-on checks whether a newer version has been released on GitHub, and if so, asks whether you want to update. If you answer Yes, the new version is downloaded, checked against its SHA256 checksum from GitHub and installed, the downloaded file is deleted, and NVDA offers to restart so the new version is used. You can also check at any time with the "Check for updates..." button in the ElevenLabs TTS category of NVDA's settings.
 
 ## Keyboard commands
 
