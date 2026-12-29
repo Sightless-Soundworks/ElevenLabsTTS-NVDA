@@ -1,3 +1,6 @@
+V3.1.4 (12/29/2026):
+A voice change right after a dash, such as a hyphen or an em dash, now counts as happening in the middle of a sentence.
+
 V3.1.3 (12/29/2026):
 If you answer No to an update, you are no longer asked again each time NVDA starts, until a newer version is released.
 The update check when NVDA starts can now be turned off.

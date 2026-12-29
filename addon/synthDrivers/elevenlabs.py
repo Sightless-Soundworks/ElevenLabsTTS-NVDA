@@ -616,11 +616,15 @@ def _isRandomTag(match):
 
 
 def _cutsIn(before):
-	"""Whether a voice tag after before comes mid-sentence: no punctuation or line break
-	before it, audio tags aside. A dialogue would pause there, so a new request starts."""
+	"""Whether a voice tag after before comes mid-sentence: a dash, or no punctuation or line
+	break, before it, audio tags aside. A dialogue would pause there, so a new request starts."""
 	before = _TAG.sub(" ", _VOICE_TAG.sub(" ", before))
 	last = re.sub(r"[^\S\r\n]+$", "", before)[-1:]
-	return bool(last) and last not in "\r\n" and not unicodedata.category(last).startswith("P")
+	if not last or last in "\r\n":
+		return False
+	category = unicodedata.category(last)
+	# Pd is any dash, e.g. a hyphen or an em dash, which leaves the sentence open.
+	return category == "Pd" or not category.startswith("P")
 
 
 def _splitInputs(segments, first, later, dialogue):
